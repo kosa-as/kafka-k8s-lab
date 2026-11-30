@@ -48,6 +48,28 @@ python experiments/compare_health.py <M0试次目录> <M1试次目录> --output 
 
 健康场景可用 `--rate 0` 关闭业务发送，仅保留消费观察、元数据、探针与资源采样。M1 的诊断写入仍通过消费观察单独计量。无业务分母的成功率和延迟为空。
 
+## 高负载长稳对照
+
+长稳入口沿用现有构建命令。M0 和 M1 使用同一个工作树构建的发送端，在同一个 Broker 2、目标分区 0 上比较。分区由脚本新建，副本顺序为 2、0、1，`minISR=2`，业务 `acks=all`。先用两组独立短跑检查实际发送率、确认时延、采集覆盖和磁盘占用，再确定正式速率。
+
+```powershell
+python experiments/soak.py run --group M0 --pair-id smoke --rate 100 --seconds 60 --warmup-seconds 30 --output .planning/soak-smoke
+# 在同一 Broker 2 切换到 M1 enforce 后，按相同参数执行 M1。
+python experiments/soak.py run --group M1 --pair-id smoke --rate 100 --seconds 60 --warmup-seconds 30 --output .planning/soak-smoke
+python experiments/soak.py summarize <试次目录>
+python experiments/soak.py compare <M0试次目录> <M1试次目录>
+```
+
+`--payload-bytes` 控制消息值大小，`--max-pending` 限制未完成的发送数。业务记录按发送时间归入稳态窗口，窗口末停止发压后继续收集确认及消费结果。P99 基于成功确认样本，另报超时、失败、未决和跳过的发送时隙。诊断写入通过消费端单独计数。逐条事件流式写入 `events.jsonl`，离线汇总使用临时 SQLite 文件。每分钟与全窗口分别报告吞吐、P99、探针失败、未就绪时间、容器重启、目标 Pod 及节点资源。探针失败区间按计数采样界定。采集缺口和实际发送率不足会在统计中标明。
+
+正式批次使用 `soak_pair.py`。从已有的 M1 enforce 部署开始，提供对应的部署状态目录，随后在 Broker 2 上按 M0 → M1 → M1 → M0 运行。脚本校验当前 StatefulSet 与归档一致，保存已部署的 M1 JAR，运行结束后恢复并验证 M1。最终速率使用两组短跑确认过的公共工作点。每次观测默认 7200 秒，负载、时长和保留期可从命令行固定。
+
+```powershell
+python experiments/soak_pair.py --m1-state <当前M1状态目录> --rate <已校准速率> --output .planning/soak-results
+```
+
+每个试次保存部署配置、构建散列、业务和采集事件。每个批次另外保存 `batch.json`、逐对结果和恢复状态。若批次报告恢复失败，先按该次记录的部署模板和状态目录核对实际配置。试验 Topic 按配置保留，结束后复核磁盘占用。
+
 ## 执行停滞与本地追加停滞
 
 两个场景使用 Kafka 4.0.0 运行字节码中的明确处理边界。用独立试验 Topic 的分区 0，副本数 3、minISR=2，Leader 固定为临时取证的 Broker 2。Producer 每四秒发送，关闭单次发送的自动重试。Agent 只在 Broker 主进程启动，并按 Topic、客户端和消息标记限定选中请求。

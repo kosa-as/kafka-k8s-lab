@@ -3,10 +3,13 @@ package com.example.kafka.producer;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -39,6 +42,12 @@ public final class ValidationClient {
             runLoad(bootstrap, topic, partition, Long.parseLong(args[4]), Boolean.parseBoolean(args[5]));
             return;
         }
+        if (command.equals("soak")) {
+            requireExperimentTopic(topic);
+            runSoak(bootstrap, topic, partition, Integer.parseInt(args[4]), Integer.parseInt(args[5]),
+                    Integer.parseInt(args[6]), Integer.parseInt(args[7]), Integer.parseInt(args[8]));
+            return;
+        }
         try (Admin admin = Admin.create(connection(bootstrap))) {
             switch (command) {
                 case "create" -> {
@@ -52,7 +61,9 @@ public final class ValidationClient {
                     } else {
                         experiment = new NewTopic(topic, 1, (short) 3);
                     }
-                    experiment.configs(Map.of(MIN_ISR, Integer.toString(minIsr), "retention.ms", "3600000"));
+                    long retentionMs = args.length > 6 ? Long.parseLong(args[6]) : 3600000;
+                    experiment.configs(Map.of(MIN_ISR, Integer.toString(minIsr), "retention.ms",
+                            Long.toString(retentionMs)));
                     admin.createTopics(List.of(experiment)).all().get(6, TimeUnit.SECONDS);
                 }
                 case "describe" -> collectMetadata(admin, resource, partition);
@@ -209,6 +220,115 @@ public final class ValidationClient {
         } finally {
             running.set(false);
             consumer.join();
+        }
+    }
+
+    private static void runSoak(String bootstrap, String topic, int partition, int rate, int bytes,
+                                int pendingLimit, int seconds, int tailSeconds) throws Exception {
+        if (partition != 0 || rate < 1 || rate > 100_000 || bytes < 1 || bytes > 512 * 1024
+                || pendingLimit < 1 || pendingLimit > 65_536 || seconds < 1 || tailSeconds < 6) {
+            throw new IllegalArgumentException("Out of range soak parameters");
+        }
+        AtomicBoolean sending = new AtomicBoolean(true);
+        AtomicBoolean consuming = new AtomicBoolean(true);
+        AtomicBoolean measure = new AtomicBoolean();
+        Thread control = new Thread(() -> {
+            try {
+                var input = new BufferedReader(new InputStreamReader(System.in));
+                if ("start".equals(input.readLine())) {
+                    measure.set(true);
+                    input.readLine();
+                }
+            } catch (java.io.IOException failure) {
+                event("control_error", failure.getClass().getSimpleName());
+            } finally {
+                sending.set(false);
+            }
+        }, "soak-control");
+        control.setDaemon(true);
+        control.start();
+        Thread consumer = new Thread(() -> consume(bootstrap, topic, partition, consuming), "soak-consumer");
+        consumer.start();
+
+        Properties config = connection(bootstrap);
+        config.put("client.id", "health-validation-workload");
+        config.put("acks", "all");
+        config.put("enable.idempotence", "true");
+        config.put("retries", "1");
+        config.put("delivery.timeout.ms", "4000");
+        config.put("max.block.ms", "3000");
+        config.put("linger.ms", "5");
+        config.put("compression.type", "none");
+        config.put("key.serializer", StringSerializer.class.getName());
+        config.put("value.serializer", StringSerializer.class.getName());
+        byte[] content = new byte[bytes];
+        new Random(1).nextBytes(content);
+        String value = Base64.getEncoder().encodeToString(content).substring(0, bytes);
+        long interval = 1_000_000_000L / rate;
+        Semaphore pending = new Semaphore(pendingLimit);
+        long finish = 0;
+        long next = System.nanoTime();
+        boolean completed = false;
+        try (var producer = new KafkaProducer<String, String>(config)) {
+            producer.partitionsFor(topic);
+            event("producer_ready");
+            while (sending.get()) {
+                long start = System.nanoTime();
+                if (finish == 0 && measure.get()) {
+                    event("window_start");
+                    finish = start + TimeUnit.SECONDS.toNanos(seconds);
+                    next = start;
+                }
+                if (finish != 0 && start >= finish) {
+                    event("window_end");
+                    completed = true;
+                    break;
+                }
+                if (pending.tryAcquire()) {
+                    String id = UUID.randomUUID().toString();
+                    event("send", id);
+                    try {
+                        producer.send(new ProducerRecord<>(topic, partition, id, value), (metadata, failure) -> {
+                            try {
+                                emitOutcome(id, start, metadata, failure);
+                            } finally {
+                                pending.release();
+                            }
+                        });
+                    } catch (RuntimeException failure) {
+                        emitOutcome(id, start, null, failure);
+                        pending.release();
+                    }
+                } else {
+                    event("load_skipped");
+                }
+                next += interval;
+                long remaining = next - System.nanoTime();
+                if (remaining > 0) {
+                    TimeUnit.NANOSECONDS.sleep(remaining);
+                } else if (remaining < -interval) {
+                    // Bound catch-up after the host or Kafka producer falls behind.
+                    next = System.nanoTime();
+                }
+            }
+            producer.flush();
+            if (completed) {
+                TimeUnit.SECONDS.sleep(tailSeconds);
+                event("drain_end");
+            }
+        } finally {
+            consuming.set(false);
+            consumer.join();
+        }
+    }
+
+    private static void emitOutcome(String id, long start,
+                                    org.apache.kafka.clients.producer.RecordMetadata metadata, Exception failure) {
+        long elapsed = TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - start);
+        if (failure == null) {
+            event("ack", id, elapsed, metadata.offset());
+        } else {
+            event("send_error", id, elapsed, failure.getClass().getSimpleName());
         }
     }
 

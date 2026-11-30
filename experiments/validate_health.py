@@ -38,6 +38,10 @@ FIELDS = {
     "control_error": ("error",),
     "producer_ready": (),
     "consumer_ready": (),
+    "load_skipped": (),
+    "window_start": (),
+    "window_end": (),
+    "drain_end": (),
 }
 
 
@@ -80,12 +84,16 @@ def decode_client(line):
 
 
 class Trial:
-    def __init__(self, folder, run_id):
+    def __init__(self, folder, run_id, *, stream_only=False):
         self.folder = folder
         self.run_id = run_id
         self.lock = threading.Lock()
         self.error = None
         self.events = []
+        self.stream_only = stream_only
+        self.last_by_kind = {}
+        self.counts_by_kind = Counter()
+        self.last_flush = time.monotonic()
         self.file = (folder / "events.jsonl").open("x", encoding="utf-8")
 
     def emit(self, kind, at_ms=None, **fields):
@@ -93,12 +101,22 @@ class Trial:
             event = {"at_ms": now_ms() if at_ms is None else at_ms, "run_id": self.run_id,
                      "kind": kind, **fields}
             self.file.write(json.dumps(event, ensure_ascii=False) + "\n")
-            self.file.flush()
-            self.events.append(event)
+            if not self.stream_only or time.monotonic() - self.last_flush >= 1:
+                self.file.flush()
+                self.last_flush = time.monotonic()
+            if not self.stream_only:
+                self.events.append(event)
+            self.last_by_kind[kind] = event
+            if self.stream_only:
+                self.counts_by_kind[kind] += 1
 
     def latest(self):
         with self.lock:
-            return {event["kind"]: event for event in self.events}
+            return self.last_by_kind.copy()
+
+    def counts(self):
+        with self.lock:
+            return self.counts_by_kind.copy()
 
     def worker(self, name, args):
         stderr = (self.folder / f"{name}.stderr.log").open("x", encoding="utf-8")
@@ -155,12 +173,19 @@ def probe_sample(args):
 def resource_sample(args):
     data = json.loads(kubectl(args, "get", f"--raw=/api/v1/nodes/{args.node}/proxy/stats/summary"))
     pod = next(p for p in data["pods"] if p["podRef"]["uid"] == args.uid)
-    return {"uid": args.uid, "containers": {
+    result = {"uid": args.uid, "containers": {
         c["name"]: {"cpu_at": c.get("cpu", {}).get("time"),
                     "cpu_cores": (value / 1e9 if (value := c.get("cpu", {}).get("usageNanoCores")) is not None else None),
                     "memory_at": c.get("memory", {}).get("time"),
                     "working_set_mib": (value / 2**20 if (value := c.get("memory", {}).get("workingSetBytes")) is not None else None)}
         for c in pod["containers"]}}
+    if getattr(args, "capture_node_resource", False):
+        node = data["node"]
+        result["node_usage"] = dict(
+            cpu_cores=(value / 1e9 if (value := node["cpu"].get("usageNanoCores")) is not None else None),
+            working_set_mib=node["memory"]["workingSetBytes"] / 2**20,
+            fs_free_bytes=node["fs"]["availableBytes"])
+    return result
 
 
 def record_clock(args, trial, phase):
@@ -427,6 +452,8 @@ def prepare(args, trial):
         args.topic = "health-validation-" + trial.run_id
         fixed_broker = 2 if args.scenario in STALL_SCENARIOS or args.group == "M1" else args.broker_id
         placement = [fixed_broker] if fixed_broker is not None else []
+        if getattr(args, "retention_ms", None) is not None:
+            placement.append(args.retention_ms)
         command(kafka_command(args, "create", ISR_SCENARIOS.get(args.scenario, 2), *placement))
         trial.emit("topic_created", topic=args.topic)
     deadline = time.monotonic() + 15
