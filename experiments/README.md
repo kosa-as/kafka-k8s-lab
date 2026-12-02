@@ -70,6 +70,19 @@ python experiments/soak_pair.py --m1-state <当前M1状态目录> --rate <已校
 
 每个试次保存部署配置、构建散列、业务和采集事件。每个批次另外保存 `batch.json`、逐对结果和恢复状态。若批次报告恢复失败，先按该次记录的部署模板和状态目录核对实际配置。试验 Topic 按配置保留，结束后复核磁盘占用。
 
+### 周期性执行停滞与日志追加停滞
+
+在本机 Kafka 实验集群的 Broker 2 上，可以用本分支编译的 `stall.jar` 做一对短时验证。每轮暂停由单独的发送进程发出一条带唯一 UUID 的消息，背景业务继续发送。Broker 按目标 Topic、分区、消息键和阶段匹配，再按该轮截止时间限制为一次暂停。两组使用相同的暂停组件，M1 另外运行自己的观测器和探针。
+
+```powershell
+./experiments/stall-agent/build.ps1 -BrokerLibraries $brokerLibraries -OutputJar $agentJar
+python experiments/soak_pair.py --one-pair --m1-state $m1State --stall-agent $agentJar --rate 100 --seconds 165 --warmup-seconds 15 --round-seconds 3 --stall-cycles 4 --stall-hold-seconds 16 --stall-interval-seconds 40 --output .planning/periodic-stall-smoke
+```
+
+上述参数在每组的正式窗口内交替安排两轮执行暂停和两轮本地追加暂停。每次相隔 40 秒，后台业务指标只计正常发压进程发送的消息。正式试次的窗口需覆盖所有计划暂停及收尾时间。批次结束会卸载故障注入组件并恢复起始部署。
+
+`summary.json` 的 `stall_cycles` 记录实际进入、解除、核实的暂停时长及故障窗内的背景业务和平台采样。M1 确认时延以 Broker 的暂停进入为起点，按匹配消息键的阶段故障计数首次达到 2 时计算。解除前已采到追加受阻的记录、但缺少同轮执行推进证据时，单独记录相关轮次。未触发、提前解除、缺少解除证据及未确认均保留。Pod 未就绪和容器代际变化按平台采样计算。
+
 ## 执行停滞与本地追加停滞
 
 两个场景使用 Kafka 4.0.0 运行字节码中的明确处理边界。用独立试验 Topic 的分区 0，副本数 3、minISR=2，Leader 固定为临时取证的 Broker 2。Producer 每四秒发送，关闭单次发送的自动重试。Agent 只在 Broker 主进程启动，并按 Topic、客户端和消息标记限定选中请求。

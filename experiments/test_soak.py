@@ -8,10 +8,32 @@ from unittest.mock import patch
 
 import soak
 import soak_pair
+import soak_stall
 import validate_health as lab
 
 
 class SoakTest(unittest.TestCase):
+    def test_stall_report_requires_phase_and_matching_confirmation(self):
+        marker = "target"
+        events = [
+            dict(kind="m1_round", at_ms=100, snapshot={"diskFault": "0"}),
+            dict(kind="soak_stall_requested", cycle=1, stage="append_enter", marker=marker),
+            *[dict(kind="soak_broker_stage", cycle=1, stage=stage, at_ms=at)
+              for stage, at in (("execution_enter", 999), ("append_enter", 1000),
+                                ("stall_enter", 1003), ("stall_release", 17003),
+                                ("append_complete", 17004))],
+            dict(kind="m1_round", at_ms=4000, snapshot={"diskFault": "2", "diskPending": "other"}),
+            dict(kind="m1_round", at_ms=5000, snapshot={"diskFault": "2", "diskPending": marker}),
+        ]
+        result, = soak_stall.report(events, "M1", 16, 0, 20000)
+        self.assertTrue(result["verified_pause"])
+        self.assertEqual(result["confirmation_delay_ms"], 3997)
+        self.assertEqual(result["detection"], "detected")
+        events.pop(2)
+        result, = soak_stall.report(events, "M1", 16, 0, 20000)
+        self.assertEqual(result["classification"], "stage_unverified")
+        self.assertFalse(result["verified_pause"])
+
     def test_stream_trial_keeps_latest_without_buffering_records(self):
         with tempfile.TemporaryDirectory() as tmp:
             trial = lab.Trial(Path(tmp), "run", stream_only=True)

@@ -19,10 +19,11 @@ public final class StallHooks {
     private static final String CLIENT_ID = "health-validation-workload";
     private static final Path CONTROL = Path.of("/tmp/health-validation-stall");
     private static final ConcurrentHashMap<String, AtomicInteger> CLAIMED = new ConcurrentHashMap<>();
+    private static long lastTargetedDeadline;
 
     private StallHooks() {}
 
-    private record Control(String topic, String stage, long armDeadline, long holdMs, int limit) {}
+    private record Control(String topic, String stage, long armDeadline, long holdMs, int limit, String message) {}
 
     public static void execution(RequestChannel.Request request) {
         if (!CLIENT_ID.equals(request.header().clientId())) {
@@ -75,11 +76,16 @@ public final class StallHooks {
     private static Control readControl() {
         try {
             String[] fields = Files.readString(CONTROL).strip().split(" ");
-            if ((fields.length == 3 || fields.length == 5) && fields[0].matches(PREFIX + "[a-z0-9-]+")) {
-                long holdMs = fields.length == 5 ? Long.parseLong(fields[3]) : 16_000;
-                int limit = fields.length == 5 ? Integer.parseInt(fields[4]) : 1;
+            if ((fields.length == 3 || fields.length == 5 || fields.length == 6)
+                    && fields[0].matches(PREFIX + "[a-z0-9-]+")) {
+                long holdMs = fields.length >= 5 ? Long.parseLong(fields[3]) : 16_000;
+                int limit = fields.length >= 5 ? Integer.parseInt(fields[4]) : 1;
+                String message = fields.length == 6 ? fields[5] : null;
+                if (message != null && (!message.matches("[0-9a-f-]{36}") || limit != 1)) {
+                    return null;
+                }
                 if (holdMs >= 12_000 && holdMs <= 90_000 && limit >= 1 && limit <= 3) {
-                    return new Control(fields[0], fields[1], Long.parseLong(fields[2]), holdMs, limit);
+                    return new Control(fields[0], fields[1], Long.parseLong(fields[2]), holdMs, limit, message);
                 }
             }
         } catch (IOException | NumberFormatException ignored) {
@@ -93,7 +99,7 @@ public final class StallHooks {
         for (var record : records.records()) {
             if (record.key() != null) {
                 String id = StandardCharsets.UTF_8.decode(record.key().duplicate()).toString();
-                if (id.matches("[0-9a-f-]{36}")) {
+                if (control.message == null ? id.matches("[0-9a-f-]{36}") : control.message.equals(id)) {
                     ids.add(id);
                     event(control.topic, stage, id);
                 }
@@ -114,8 +120,19 @@ public final class StallHooks {
     }
 
     private static boolean claim(Control control) {
+        if (control.message != null) {
+            return claimTargetedCycle(control.armDeadline);
+        }
         AtomicInteger claimed = CLAIMED.computeIfAbsent(control.topic, ignored -> new AtomicInteger());
         return claimed.getAndUpdate(count -> Math.min(count + 1, control.limit)) < control.limit;
+    }
+
+    private static synchronized boolean claimTargetedCycle(long deadline) {
+        if (deadline <= lastTargetedDeadline) {
+            return false;
+        }
+        lastTargetedDeadline = deadline;
+        return true;
     }
 
     private static void event(String topic, String stage, String id) {

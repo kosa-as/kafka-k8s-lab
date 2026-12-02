@@ -48,6 +48,11 @@ public final class ValidationClient {
                     Integer.parseInt(args[6]), Integer.parseInt(args[7]), Integer.parseInt(args[8]));
             return;
         }
+        if (command.equals("soak-marker")) {
+            requireExperimentTopic(topic);
+            sendSoakMarker(bootstrap, topic, partition, args[4], Integer.parseInt(args[5]));
+            return;
+        }
         try (Admin admin = Admin.create(connection(bootstrap))) {
             switch (command) {
                 case "create" -> {
@@ -329,6 +334,26 @@ public final class ValidationClient {
             event("ack", id, elapsed, metadata.offset());
         } else {
             event("send_error", id, elapsed, failure.getClass().getSimpleName());
+        }
+    }
+
+    private static void sendSoakMarker(String bootstrap, String topic, int partition, String id, int bytes)
+            throws Exception {
+        if (partition != 0 || !UUID.fromString(id).toString().equals(id) || bytes < 1 || bytes > 512 * 1024) {
+            throw new IllegalArgumentException("Invalid soak marker");
+        }
+        Properties config = connection(bootstrap);
+        config.put("client.id", "health-validation-workload");
+        config.put("acks", "all");
+        config.put("enable.idempotence", "false");
+        config.put("retries", "0");
+        config.put("linger.ms", "0");
+        config.put("request.timeout.ms", "100000");
+        config.put("delivery.timeout.ms", "105000");
+        config.put("key.serializer", StringSerializer.class.getName());
+        config.put("value.serializer", StringSerializer.class.getName());
+        try (var producer = new KafkaProducer<String, String>(config)) {
+            producer.send(new ProducerRecord<>(topic, partition, id, "x".repeat(bytes))).get(105, TimeUnit.SECONDS);
         }
     }
 

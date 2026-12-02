@@ -1,4 +1,4 @@
-"""Schedule two alternating Kafka soak pairs and restore the starting deployment."""
+"""Schedule Kafka soak pairs and restore the starting deployment."""
 
 import argparse
 import base64
@@ -22,8 +22,33 @@ def deployment_command(action, state, *extra):
                         action, str(state), *map(str, extra)], timeout=440)
 
 
-def batch(args):
+def run_arm(args, folder, installed_state, order):
+    fixture = getattr(args, "stall_agent", None)
+    if fixture is None:
+        return soak.run(args)
+    if args.group == "M1":
+        try:
+            deployment_command("add-fixture", installed_state, "--fixture", fixture)
+            return soak.run(args)
+        finally:
+            deployment_command("remove-fixture", installed_state)
+    state = folder / f"m0-fixture-{order}"
+    command = [sys.executable, str(lab.ROOT / "experiments" / "m0_stall_deployment.py")]
+    try:
+        lab.command([*command, "install", str(state), "--agent", str(fixture)], timeout=420)
+        return soak.run(args)
+    finally:
+        if (state / "restore.json").exists():
+            lab.command([*command, "restore", str(state)], timeout=210)
+
+
+def batch(args, schedule=SCHEDULE):
     soak.validate(args)
+    fixture = getattr(args, "stall_agent", None)
+    if bool(fixture) != bool(getattr(args, "stall_cycles", 0)):
+        raise ValueError("--stall-agent and a positive --stall-cycles must be supplied together.")
+    if fixture and not fixture.is_file():
+        raise ValueError("The stall agent JAR does not exist.")
     original_state = args.m1_state.resolve(strict=True)
     original = soak.read_json(original_state / "original.json")
     overlay = soak.read_json(original_state / "overlay.json")
@@ -45,8 +70,9 @@ def batch(args):
     starting = folder / "starting-m1"
     shutil.copytree(original_state, starting, ignore=shutil.ignore_patterns("add-fixture*", "stall.jar"))
     args.context, args.namespace, args.group = "docker-desktop", "kafka", "M1"
-    soak.archive_deployment(args, folder)
-    manifest = {"schedule": SCHEDULE, "parameters":soak.configuration(args),
+    baseline = argparse.Namespace(context=args.context, namespace=args.namespace, group="M1")
+    soak.archive_deployment(baseline, folder)
+    manifest = {"schedule": schedule, "parameters":soak.configuration(args),
                 "starting_m1_jar_sha256":hashlib.sha256(jar_bytes).hexdigest(),
                 "starting_state":str(starting),"status":"running","runs":[]}
     receipt = folder / "batch.json"
@@ -62,7 +88,7 @@ def batch(args):
         deployment_command("enforce", state)
 
     try:
-        for number, (args.pair_id,args.group) in enumerate(SCHEDULE, start=1):
+        for number, (args.pair_id,args.group) in enumerate(schedule, start=1):
             if current != args.group:
                 if args.group == "M0":
                     deployment_command("restore", installed_state)
@@ -70,12 +96,13 @@ def batch(args):
                     installed_state = folder / f"m1-install-{number}"
                     install_m1(installed_state)
                 current = args.group
-            result = soak.run(args)
+            result = run_arm(args, folder, installed_state, number)
             manifest["runs"].append({"order":number,"pair_id":args.pair_id,"group":args.group,"directory":result.name})
             lab.save(receipt, manifest)
-        for pair, a, b in (("P01",0,1),("P02",3,2)):
-            m0 = args.output / manifest["runs"][a]["directory"]
-            m1 = args.output / manifest["runs"][b]["directory"]
+        for pair in dict.fromkeys(pair for pair, _ in schedule):
+            arms = {r["group"]: args.output / r["directory"]
+                    for r in manifest["runs"] if r["pair_id"] == pair}
+            m0, m1 = arms["M0"], arms["M1"]
             lab.save(folder / (pair + ".json"), soak.compare(m0, m1))
         manifest["status"] = "complete"
     except (Exception, KeyboardInterrupt) as exc:
@@ -101,7 +128,7 @@ def batch(args):
                 raise RuntimeError("Unexpected template drift. Use the archived state to inspect before restoring.")
             restored = folder / "restored-deployment"
             restored.mkdir()
-            soak.archive_deployment(argparse.Namespace(context="docker-desktop", namespace="kafka", group="M1"), restored)
+            soak.archive_deployment(baseline, restored)
             # Retain the restored observation state along with the initial configuration evidence.
             manifest["restored"] = True
         except Exception as exc:
@@ -117,7 +144,11 @@ def main():
     soak.run_options(parser)
     parser.add_argument("--m1-state", type=Path, required=True,
                         help="Directory holding original.json and overlay.json for the live M1 installation.")
-    batch(parser.parse_args())
+    parser.add_argument("--one-pair", action="store_true",
+                        help="Run only the first pair, in M0 then M1 order.")
+    parser.add_argument("--stall-agent", type=Path, help="JAR mounted in both arms for periodic pause trials.")
+    args = parser.parse_args()
+    batch(args, SCHEDULE[:2] if args.one_pair else SCHEDULE)
 
 
 if __name__ == "__main__":

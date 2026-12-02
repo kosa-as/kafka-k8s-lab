@@ -18,6 +18,7 @@ import time
 import uuid
 
 import validate_health as lab
+import soak_stall
 
 POD = "bitnami-kafka-controller-2"
 STATEFULSET = "bitnami-kafka-controller"
@@ -48,12 +49,19 @@ def archive_deployment(args, folder):
                   "pod_uids": [p["metadata"]["uid"] for p in pods],
                   "kafka_images": [c["image"] for c in kafka],
                   "kafka_resources": [c["resources"] for c in kafka]}
+    fixture = ("/opt/m1/stall.jar" if args.group == "M1" else "/opt/m0-validation/agent.jar")
+    enable_stalls = getattr(args, "stall_cycles", 0) > 0
+    agent = next((e.get("value") for e in target["env"] if e["name"] == "KAFKA_OPTS"), "")
+    expected = ["-javaagent:" + fixture] if enable_stalls else []
     if args.group == "M1":
-        agent = next((e.get("value") for e in target["env"] if e["name"] == "KAFKA_OPTS"), None)
-        if agent != "-javaagent:/opt/m1/m1.jar":
-            raise RuntimeError("M1 soak requires the normal observation agent.")
+        expected.append("-javaagent:/opt/m1/m1.jar")
         digest = lab.kubectl(args, "exec", POD, "-c", "kafka", "--", "sha256sum", "/opt/m1/m1.jar")
         deployment["m1_jar_sha256"] = digest.split()[0]
+    if agent.split() != expected:
+        raise RuntimeError("Unexpected Kafka JVM agent configuration for this soak trial.")
+    if enable_stalls:
+        digest = lab.kubectl(args, "exec", POD, "-c", "kafka", "--", "sha256sum", fixture)
+        deployment["stall_jar_sha256"] = digest.split()[0]
     lab.save(folder / "deployment.json", deployment)
     return deployment
 
@@ -137,7 +145,10 @@ def configuration(args):
     return {name: getattr(args, name) for name in
             ("rate", "payload_bytes", "max_pending", "seconds", "warmup_seconds", "tail_seconds",
              "poll_seconds", "resource_seconds", "round_seconds", "retention_ms",
-             "min_attempt_fraction", "max_missing_fraction")}
+             "min_attempt_fraction", "max_missing_fraction")} | {
+                 name: getattr(args, name, value) for name, value in
+                 (("stall_cycles", 0), ("stall_hold_seconds", 16), ("stall_interval_seconds", 40),
+                  ("stall_first_seconds", 5))}
 
 
 def run(args):
@@ -147,6 +158,9 @@ def run(args):
     folder.mkdir(parents=True)
     print(f"Trial: {folder.resolve()}", flush=True)
     args.scenario, args.topic, args.partition, args.pod, args.broker_id = "healthy", None, 0, POD, 2
+    # Batch invocations reuse their namespace across M1 and M0 arms.
+    args.owns_target = False
+    args.previous_target = None
     args.bootstrap, args.context, args.namespace, args.observer_port = "localhost:32000", "docker-desktop", "kafka", 32002
     args.capture_node_resource = True
     args.load_interval_ms = None
@@ -178,6 +192,8 @@ def run(args):
         manifest.update(status="warming_up", deployment=deploy, acks=ACKS, idempotence=True,
                         client_sha256=hashlib.sha256(client_class.read_bytes()).hexdigest())
         manifest["source_hashes"][Path(__file__).name] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        manifest["source_hashes"]["soak_stall.py"] = hashlib.sha256(
+            Path(soak_stall.__file__).read_bytes()).hexdigest()
         lab.save(folder / "run.json", manifest)
         workers.append(trial.worker("metadata", lab.kafka_command(args, "observe",
                                                                  int(args.poll_seconds * 1000), args.observer_port)))
@@ -199,6 +215,8 @@ def run(args):
                    "resource": args.resource_seconds}
         if args.group == "M1":
             periods["m1_round"] = args.round_seconds
+        cycle = 0
+        config = manifest["parameters"]
         while load.poll() is None:
             if time.monotonic() >= deadline:
                 raise TimeoutError("The load worker did not finish its window and drain.")
@@ -211,6 +229,19 @@ def run(args):
             for kind, period in periods.items():
                 if now - latest.get(kind, {}).get("at_ms", 0) > max(30_000, 6000 * period):
                     raise RuntimeError(f"Lost {kind} collection for an extended interval.")
+            if cycle < config["stall_cycles"] and "window_start" in latest and "window_end" not in latest:
+                offset = config["stall_first_seconds"] + cycle * config["stall_interval_seconds"]
+                start = latest["window_start"]["at_ms"]
+                if now >= start + offset * 1000:
+                    stage = soak_stall.STAGES[cycle % len(soak_stall.STAGES)]
+                    cycle += 1
+                    if (healthy(latest, args.group)
+                            and now + (args.stall_hold_seconds + 18) * 1000 < start + args.seconds * 1000):
+                        args.stall_container_id = latest["pod"]["container_id"]
+                        soak_stall.inject(args, trial, cycle, stage)
+                    else:
+                        trial.emit("soak_stall_skipped", cycle=cycle, stage=stage,
+                                   reason="baseline not healthy or insufficient window remaining")
             time.sleep(.2)
         load_reader.join()
         if load.returncode != 0 or trial.error or "drain_end" not in trial.latest():
@@ -293,12 +324,28 @@ def summarize(folder):
                 windows = [(at, min(at + 60_000, stop)) for at in range(start, stop, 60_000)]
                 overall = window_summary(connection, platform, start, stop, params, m["group"])
                 series = [window_summary(connection, platform, a, b, params, m["group"]) for a, b in windows]
+                stall_cycles = []
+                if params.get("stall_cycles"):
+                    stall_cycles = soak_stall.report(platform, m["group"], params["stall_hold_seconds"], start, stop)
+                    for cycle in stall_cycles:
+                        if not cycle["verified_pause"]:
+                            continue
+                        window = window_summary(connection, platform, cycle["entered_ms"],
+                                                cycle["released_ms"], params, m["group"])
+                        cycle["background_business"] = window["business"]
+                        cycle["observed_probe_failures"] = window["platform"]["probe_failures"]
+                        cycle["non_baseline_partition_samples"] = window["platform"]["non_baseline_partition_samples"]
+                        cycle["coverage_gaps"] = window["coverage_gaps"]
         finally:
             connection.close()
     marks_complete = m.get("status") == "complete"
     eligible = marks_complete and not overall["coverage_gaps"]
-    return {"run_id":m["run_id"],"group":m["group"],"pair_id":m["pair_id"],"status":m["status"],
-            "coverage_complete":eligible,"markers":markers,"overall":overall,"windows":series}
+    result = {"run_id":m["run_id"],"group":m["group"],"pair_id":m["pair_id"],"status":m["status"],
+              "coverage_complete":eligible,"markers":markers,"overall":overall,"windows":series}
+    if params.get("stall_cycles"):
+        result["stall_cycles"] = stall_cycles
+        result["stall_cycles_skipped"] = [e for e in platform if e["kind"] == "soak_stall_skipped"]
+    return result
 
 
 def window_summary(db, platform, start, stop, params, group):
@@ -416,6 +463,10 @@ def compare(left, right):
     mismatch = [key for key in fields if a.get(key) is None or a.get(key) != b.get(key)]
     mismatch.extend("kafka_" + key for key in ("images","resources")
                     if a.get("deployment",{}).get("kafka_"+key) != b.get("deployment",{}).get("kafka_"+key))
+    if a["parameters"].get("stall_cycles"):
+        jar_a = a["deployment"].get("stall_jar_sha256")
+        if not jar_a or jar_a != b["deployment"].get("stall_jar_sha256"):
+            mismatch.append("stall_jar_sha256")
     for name in ("startupProbe","readinessProbe","livenessProbe"):
         timing = ("initialDelaySeconds","periodSeconds","timeoutSeconds","failureThreshold","successThreshold")
         if any(a["probes"][name].get(k) != b["probes"][name].get(k) for k in timing):
@@ -458,6 +509,11 @@ def run_options(parser):
     parser.add_argument("--retention-ms", type=int, default=43_200_000)
     parser.add_argument("--min-attempt-fraction", type=float, default=.95)
     parser.add_argument("--max-missing-fraction", type=float, default=.2)
+    parser.add_argument("--stall-cycles", type=int, default=0,
+                        help="Alternate execution and append pauses within this run.")
+    parser.add_argument("--stall-hold-seconds", type=int, default=16)
+    parser.add_argument("--stall-interval-seconds", type=int, default=40)
+    parser.add_argument("--stall-first-seconds", type=int, default=5)
 
 
 def validate(args):
@@ -468,6 +524,12 @@ def validate(args):
             and args.retention_ms >= 1000 * (args.warmup_seconds + args.seconds + args.tail_seconds)
             and 0 < args.min_attempt_fraction <= 1 and 0 <= args.max_missing_fraction < 1):
         raise ValueError("Invalid soak parameters. Retention must cover the full trial.")
+    cycles = getattr(args, "stall_cycles", 0)
+    if cycles:
+        hold, interval, first = args.stall_hold_seconds, args.stall_interval_seconds, args.stall_first_seconds
+        if not (cycles > 0 and 12 <= hold <= 90 and interval >= hold + 22 and first >= 1
+                and first + (cycles - 1) * interval + hold + 20 <= args.seconds):
+            raise ValueError("The window must cover all pauses, marker deadlines and recovery intervals.")
 
 
 def main():
