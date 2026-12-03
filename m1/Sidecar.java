@@ -1,4 +1,8 @@
 package lab.m1;
+import java.io.*;
+import java.net.*;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.admin.*;
@@ -6,6 +10,8 @@ import org.apache.kafka.clients.producer.*;
 import org.apache.kafka.common.config.ConfigResource;
 import org.apache.kafka.common.serialization.StringSerializer;
 import static lab.m1.Decision.Sample.*;
+import static lab.m1.Decision.WriteRole.LOCAL_LEADER;
+import static lab.m1.Decision.WriteRole.REMOTE_LEADER;
 
 public final class Sidecar {
     record Role(int leader, Set<Integer> replicas, Set<Integer> isr, int min) {}
@@ -36,8 +42,36 @@ public final class Sidecar {
             Set<Integer> replicas=new TreeSet<>(), isr=new TreeSet<>();
             p.replicas().forEach(n->replicas.add(n.id())); p.isr().forEach(n->isr.add(n.id()));
             int min=Integer.parseInt(config.get(1200,TimeUnit.MILLISECONDS).get("min.insync.replicas").value());
-            return new Role(p.leader().id(),replicas,isr,min);
+            var leader = p.leader();
+            return leader != null && leader.id() >= 0 && replicas.contains(leader.id())
+                    ? new Role(leader.id(), replicas, isr, min) : null;
         } catch (Exception e) { return null; }
+    }
+    static Decision.WriteRole writeRole(Role before, Role after, int local) {
+        if (before == null || after == null || before.leader != after.leader) return Decision.WriteRole.UNKNOWN;
+        return after.leader == local ? LOCAL_LEADER : REMOTE_LEADER;
+    }
+    private static boolean localProduceResponds() {
+        // A Produce v3 request with no topics exercises the local handler without writing records.
+        byte[] client = "m1-local-dispatch".getBytes(StandardCharsets.UTF_8);
+        int correlation = 1;
+        var request = ByteBuffer.allocate(22 + client.length);
+        request.putShort((short) 0).putShort((short) 3).putInt(correlation);
+        request.putShort((short) client.length).put(client);
+        request.putShort((short) -1).putShort((short) 1).putInt(1000).putInt(0);
+        try (var socket = new Socket()) {
+            socket.connect(new InetSocketAddress("127.0.0.1", 9092), 400);
+            socket.setSoTimeout(400);
+            var out = new DataOutputStream(socket.getOutputStream());
+            out.writeInt(request.position());
+            out.write(request.array(), 0, request.position());
+            var in = new DataInputStream(socket.getInputStream());
+            if (in.readInt() != 12 || in.readInt() != correlation || in.readInt() != 0) return false;
+            in.readInt(); // throttle time
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
     }
     void reset(String gen,String topic) {
         generation=gen; target=topic; state=new Decision(); seq=exec=disk=-1;
@@ -61,11 +95,13 @@ public final class Sidecar {
         }
         Thread.sleep(1100);
         Role after=role(name);
+        Decision.WriteRole writeRole = writeRole(before, after, local);
         Decision.Sample es=UNKNOWN, ds=UNKNOWN, rs=UNKNOWN;
         Properties observation=new Properties();
         try { observation=Shared.read("observation"); } catch (java.io.IOException ignored) {}
         boolean stable=before!=null && before.equals(after);
-        if (stable) rs=after.leader!=local || after.isr.size()>=Math.min(after.min,after.replicas.size()) ? OK : FAIL;
+        if (stable && writeRole == LOCAL_LEADER)
+            rs=after.isr.size()>=Math.min(after.min,after.replicas.size()) ? OK : FAIL;
         long age=System.currentTimeMillis()-Shared.number(observation,"time");
         long next=Shared.number(observation,"seq"), ec=Shared.number(observation,"execCount"), dc=Shared.number(observation,"diskCount");
         if (gen.equals(observation.getProperty("generation")) && name.equals(observation.getProperty("topic"))
@@ -76,8 +112,12 @@ public final class Sidecar {
                 ds=!observation.getProperty("diskPending","").isEmpty() ? FAIL : disk>=0 && dc>disk ? OK : UNKNOWN;
             seq=next; exec=ec; disk=dc;
         }
+        if (writeRole == REMOTE_LEADER) {
+            es = localProduceResponds() ? OK : UNKNOWN;
+            ds = rs = NOT_APPLICABLE;
+        }
         if (!gen.equals(Shared.read("epoch").getProperty("generation")) || !name.equals(Shared.target())) return;
-        state.step(es,ds,rs);
+        state.step(writeRole,es,ds,rs);
         Properties p=new Properties();
         state.save(p);
         p.setProperty("schema","1"); p.setProperty("topic",name); p.setProperty("generation",gen);
@@ -87,6 +127,7 @@ public final class Sidecar {
         p.setProperty("diagId",id); p.setProperty("execPending",observation.getProperty("execPending",""));
         p.setProperty("diskPending",observation.getProperty("diskPending",""));
         p.setProperty("metadata",stable ? after.toString() : "UNKNOWN");
+        p.setProperty("writeRole", writeRole.name());
         Shared.write("decision",p);
         System.out.println("M1_ROUND "+p);
     }
