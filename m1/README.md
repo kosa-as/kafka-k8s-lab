@@ -2,6 +2,8 @@
 
 原型在本项目的 Bitnami Kafka 4.0.0 部署上监测 Broker 2 的指定 Topic 分区 0。平时使用专用的 `health-validation-m1-b2`。验证程序在试次期间切换至实验 Topic，结束时恢复。副本数 3，正常目标分区首选 Leader 为 2。Pod 内的常驻 Sidecar 每轮取得前后两次 Admin 元数据，向本地 Leader 定向发送限速诊断 Produce，读取独立 Broker 阶段观测并输出状态。诊断使用 acks=1、禁用重试，正常时约每 1.1 秒一条；实际轮次还包含元数据调用时间。业务客户端使用原有的 acks=all 配置。
 
+每轮两次元数据均确认同一远端 Leader 时，追加和 ISR 判定为 `NOT_APPLICABLE`。Sidecar 改用本地客户端监听器的空 Produce 响应核实处理入口。该请求无消息记录，成功时只提供本地执行证据。角色不明时，追加和 ISR 仍为 `UNKNOWN`，持续缺失影响就绪。重新确认本地为 Leader 后，须重新积累两轮完整健康证据。快照中的 `writeRole` 表示本轮角色，`lastKnownRole` 保存上一次已确认的角色。
+
 ## 观测与判定
 
 - Kafka 4.0.0 的 `KafkaApis.handleProduceRequest` 入口与方法体内实际 `Request.body` 正常返回标记执行进展。`LocalLog.append` 的入口和成功返回标记本地追加。按本地目标分区、试验或诊断客户端以及记录的 36 字节关联键取证。常驻观测使用自身的阶段、线程和时间信息；故障标签仅供实验评分。
