@@ -11,7 +11,7 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:119033
 Total Transitions:1130764
-Time Used:9.7402504s
-Estimated Memory Used:173102.144KB
+Time Used:10.789135s
+Estimated Memory Used:175821.104KB
 
 

@@ -10,9 +10,9 @@ System Abstraction: False
 
 
 ********Verification Statistics********
-Visited States:70682
-Total Transitions:452445
-Time Used:3.9074668s
-Estimated Memory Used:17476.984KB
+Visited States:38574
+Total Transitions:239669
+Time Used:2.9941896s
+Estimated Memory Used:18965.48KB
 
 

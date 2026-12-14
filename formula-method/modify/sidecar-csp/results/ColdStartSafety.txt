@@ -1,0 +1,72 @@
+=======================================================
+Assertion: M1() reaches NormalReady
+********Verification Result********
+The Assertion (M1() reaches NormalReady) is VALID.
+The following trace leads to a state where the condition is satisfied.
+<init -> b_process_start -> sc_begin -> sc_observe -> sc_decide -> sc_begin -> sc_observe -> sc_decide -> sc_begin -> sc_observe -> b_controller_bind -> b_client_bind -> sc_decide -> sc_begin -> b_metadata_load -> b_unfence -> sc_observe -> sc_decide -> b_enable -> k_startup_sample -> sc_begin -> sc_observe -> sc_decide -> sc_begin -> sc_observe -> sc_decide -> sc_begin -> sc_observe -> lp_sample -> rp_sample -> sc_decide -> sc_begin -> k_readiness_commit>
+
+********Verification Setting********
+Admissible Behavior: All
+Search Engine: First Witness Trace using Depth First Search
+System Abstraction: False
+
+
+********Verification Statistics********
+Visited States:81
+Total Transitions:189
+Time Used:0.0162348s
+Estimated Memory Used:10821.848KB
+
+
+=======================================================
+Assertion: M1() |= [] NoStartupLpThreshold
+********Verification Result********
+The Assertion (M1() |= [] NoStartupLpThreshold) is VALID.
+
+********Verification Setting********
+Admissible Behavior: All
+Method: Refinement Based Safety Analysis using DFS - The LTL formula is a safety property!
+System Abstraction: False
+
+
+********Verification Statistics********
+Visited States:38574
+Total Transitions:239669
+Time Used:2.8169222s
+Estimated Memory Used:16318.28KB
+
+
+=======================================================
+Assertion: M1() |= [] NoFalseExec
+********Verification Result********
+The Assertion (M1() |= [] NoFalseExec) is VALID.
+
+********Verification Setting********
+Admissible Behavior: All
+Method: Refinement Based Safety Analysis using DFS - The LTL formula is a safety property!
+System Abstraction: False
+
+
+********Verification Statistics********
+Visited States:38574
+Total Transitions:239669
+Time Used:2.5941402s
+Estimated Memory Used:12297.856KB
+
+
+=======================================================
+Assertion: M1() |= [] NoEarlyEvidence
+********Verification Result********
+The Assertion (M1() |= [] NoEarlyEvidence) is VALID.
+
+********Verification Setting********
+Admissible Behavior: All
+Method: Refinement Based Safety Analysis using DFS - The LTL formula is a safety property!
+System Abstraction: False
+
+
+********Verification Statistics********
+Visited States:38574
+Total Transitions:239669
+Time Used:2.7144459s
+Estimated Memory Used:11871.304KB

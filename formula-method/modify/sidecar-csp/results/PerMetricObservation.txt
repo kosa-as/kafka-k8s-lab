@@ -14,8 +14,8 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:174
 Total Transitions:209
-Time Used:0.0137683s
-Estimated Memory Used:9928.92KB
+Time Used:0.0170373s
+Estimated Memory Used:9920.728KB
 
 
 =======================================================
@@ -34,8 +34,8 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:804
 Total Transitions:1367
-Time Used:0.0099655s
-Estimated Memory Used:11212.664KB
+Time Used:0.0105473s
+Estimated Memory Used:11184.064KB
 
 
 =======================================================
@@ -52,8 +52,8 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:2160
 Total Transitions:4302
-Time Used:0.0439564s
-Estimated Memory Used:15272.88KB
+Time Used:0.0455684s
+Estimated Memory Used:15111.528KB
 
 
 =======================================================
@@ -70,7 +70,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:2160
 Total Transitions:4302
-Time Used:0.0317457s
-Estimated Memory Used:10798.68KB
+Time Used:0.0380016s
+Estimated Memory Used:10633.96KB
 
 

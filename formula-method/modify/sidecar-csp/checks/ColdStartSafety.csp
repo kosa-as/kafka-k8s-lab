@@ -1,0 +1,22 @@
+// M0-R2 验证入口；由 build_checks.py 生成。模型文件不携带断言。
+#define COLD 1;
+#define FAULT 0;
+#define KIND 1;
+#define HAS_DATA 0;
+#define RECOVER 0;
+#define ISSUE 0;
+#define BACKGROUND 1;
+#define N 2;
+#define R 2;
+#define LOSS 0;
+#include "..\model\System.csp";
+
+// Same no-fault Startup entry as B01-B03. Do not mask an LP failure by disabling Ready.
+#define NormalReady ready == 1 && life == 6 && restart_count == 0;
+#define NoStartupLpThreshold started == 0 || lp_fail < 3;
+#define NoFalseExec sc_exec_fail == 0;
+#define NoEarlyEvidence life == 6 || (sc_exec_valid == 0 && sc_disk_valid == 0 && sc_valid == 0);
+#assert M1() reaches NormalReady;
+#assert M1() |= [] NoStartupLpThreshold;
+#assert M1() |= [] NoFalseExec;
+#assert M1() |= [] NoEarlyEvidence;

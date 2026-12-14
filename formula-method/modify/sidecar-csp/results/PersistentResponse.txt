@@ -11,8 +11,8 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:8744
 Total Transitions:29150
-Time Used:0.4974309s
-Estimated Memory Used:50595.448KB
+Time Used:0.331802s
+Estimated Memory Used:50699.512KB
 
 
 =======================================================
@@ -28,8 +28,8 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:8744
 Total Transitions:29150
-Time Used:0.3331119s
-Estimated Memory Used:50956.384KB
+Time Used:0.292123s
+Estimated Memory Used:51064.96KB
 
 
 =======================================================
@@ -47,8 +47,8 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:262
 Total Transitions:754
-Time Used:0.0142591s
-Estimated Memory Used:41421.68KB
+Time Used:0.0118198s
+Estimated Memory Used:41428.64KB
 
 
 =======================================================
@@ -66,8 +66,8 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:262
 Total Transitions:754
-Time Used:0.0093145s
-Estimated Memory Used:41426.664KB
+Time Used:0.0094764s
+Estimated Memory Used:41425.288KB
 
 
 =======================================================
@@ -85,8 +85,8 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:333
 Total Transitions:846
-Time Used:0.0143616s
-Estimated Memory Used:44189.208KB
+Time Used:0.0111157s
+Estimated Memory Used:44191.848KB
 
 
 =======================================================
@@ -104,8 +104,8 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:333
 Total Transitions:846
-Time Used:0.0122017s
-Estimated Memory Used:44197.896KB
+Time Used:0.0126115s
+Estimated Memory Used:44205.464KB
 
 
 =======================================================
@@ -124,7 +124,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:72
 Total Transitions:95
-Time Used:0.0034236s
+Time Used:0.0032389s
 Estimated Memory Used:9224.408KB
 
 

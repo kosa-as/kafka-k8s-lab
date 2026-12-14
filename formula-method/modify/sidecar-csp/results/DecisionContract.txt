@@ -12,7 +12,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:205
 Total Transitions:461
-Time Used:0.0154872s
+Time Used:0.0182849s
 Estimated Memory Used:12198.056KB
 
 
@@ -30,7 +30,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:56
 Total Transitions:111
-Time Used:0.0009689s
+Time Used:0.0007334s
 Estimated Memory Used:9429.16KB
 
 
@@ -48,7 +48,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:56
 Total Transitions:111
-Time Used:0.00062s
+Time Used:0.0007016s
 Estimated Memory Used:9429.16KB
 
 
@@ -68,7 +68,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:41
 Total Transitions:46
-Time Used:0.0012887s
+Time Used:0.0024042s
 Estimated Memory Used:8880.344KB
 
 
@@ -88,7 +88,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:26
 Total Transitions:25
-Time Used:0.0002659s
+Time Used:0.0002767s
 Estimated Memory Used:8724.696KB
 
 
@@ -108,7 +108,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:26
 Total Transitions:25
-Time Used:0.0002441s
+Time Used:0.0002781s
 Estimated Memory Used:8724.696KB
 
 
@@ -126,7 +126,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:56
 Total Transitions:111
-Time Used:0.0007006s
+Time Used:0.0006769s
 Estimated Memory Used:9412.776KB
 
 
@@ -144,7 +144,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:56
 Total Transitions:111
-Time Used:0.0006298s
+Time Used:0.0007116s
 Estimated Memory Used:9412.776KB
 
 

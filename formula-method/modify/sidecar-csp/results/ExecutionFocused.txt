@@ -14,8 +14,8 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:111
 Total Transitions:278
-Time Used:0.0200498s
-Estimated Memory Used:10797.272KB
+Time Used:0.0135746s
+Estimated Memory Used:10805.464KB
 
 
 =======================================================
@@ -34,7 +34,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:113
 Total Transitions:283
-Time Used:0.0018632s
+Time Used:0.0019425s
 Estimated Memory Used:10649.816KB
 
 
@@ -52,8 +52,8 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:20193
 Total Transitions:105057
-Time Used:0.659911s
-Estimated Memory Used:15462.288KB
+Time Used:0.8256253s
+Estimated Memory Used:15728.296KB
 
 
 =======================================================
@@ -72,7 +72,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:135
 Total Transitions:319
-Time Used:0.0022147s
+Time Used:0.0025822s
 Estimated Memory Used:11124.952KB
 
 
@@ -89,8 +89,8 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:112846
 Total Transitions:758336
-Time Used:7.5433463s
-Estimated Memory Used:135120.176KB
+Time Used:9.282854s
+Estimated Memory Used:135860.784KB
 
 
 =======================================================
@@ -108,8 +108,8 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:5699
 Total Transitions:64913
-Time Used:0.5380016s
-Estimated Memory Used:80423.256KB
+Time Used:0.5561057s
+Estimated Memory Used:80505.696KB
 
 
 =======================================================
@@ -127,8 +127,8 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:984
 Total Transitions:4133
-Time Used:0.1051987s
-Estimated Memory Used:48609.656KB
+Time Used:0.0876982s
+Estimated Memory Used:48785.2KB
 
 
 =======================================================
@@ -146,7 +146,7 @@ Search Engine: Strongly Connected Component Based Search
 ********Verification Statistics********
 Visited States:984
 Total Transitions:4133
-Time Used:0.0773768s
-Estimated Memory Used:52286.024KB
+Time Used:0.0713436s
+Estimated Memory Used:52305.352KB
 
 

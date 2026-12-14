@@ -1,0 +1,20 @@
+// M0-R2 验证入口；由 build_checks.py 生成。模型文件不携带断言。
+#define COLD 1;
+#define FAULT 0;
+#define KIND 1;
+#define HAS_DATA 0;
+#define RECOVER 0;
+#define ISSUE 0;
+#define BACKGROUND 1;
+#define N 2;
+#define R 2;
+#define LOSS 1;
+#include "..\model\System.csp";
+
+// Cover all eight submission branches from a fixed pre-enable state.
+// A local monitor check, not a full system run with arbitrary loss.
+ColdMonitor() = init_pre_enable{life=5;started=1;} -> (Observation() ||| Sidecar());
+#define PreEnableSafe sc_exec_valid == 0 && sc_disk_valid == 0 && sc_valid == 0 && sc_exec_fail == 0 && sc_disk_fail == 0 && sc_ready == 0 && sc_started == 0;
+#define MissingConfirmed sc_exec_unknown == N && sc_disk_unknown == N;
+#assert ColdMonitor() reaches MissingConfirmed;
+#assert ColdMonitor() |= [] PreEnableSafe;

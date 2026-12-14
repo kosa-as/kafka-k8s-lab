@@ -14,7 +14,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:7
 Total Transitions:6
-Time Used:0.0102675s
+Time Used:0.0163196s
 Estimated Memory Used:8618.2KB
 
 
@@ -32,7 +32,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:8
 Total Transitions:8
-Time Used:0.0036596s
+Time Used:0.0063803s
 Estimated Memory Used:8593.576KB
 
 
@@ -52,7 +52,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:9
 Total Transitions:10
-Time Used:0.0001642s
+Time Used:0.0001872s
 Estimated Memory Used:8593.624KB
 
 
@@ -70,7 +70,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:12
 Total Transitions:16
-Time Used:0.0003803s
+Time Used:0.0001985s
 Estimated Memory Used:8618.152KB
 
 

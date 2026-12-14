@@ -14,7 +14,7 @@ System Abstraction: False
 ********Verification Statistics********
 Visited States:2230
 Total Transitions:13850
-Time Used:0.1046686s
-Estimated Memory Used:14141.512KB
+Time Used:0.1649358s
+Estimated Memory Used:14372.12KB
 
 

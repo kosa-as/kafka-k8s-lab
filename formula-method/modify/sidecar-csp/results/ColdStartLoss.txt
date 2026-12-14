@@ -1,0 +1,36 @@
+=======================================================
+Assertion: ColdMonitor() reaches MissingConfirmed
+********Verification Result********
+The Assertion (ColdMonitor() reaches MissingConfirmed) is VALID.
+The following trace leads to a state where the condition is satisfied.
+<init -> init_pre_enable -> sc_begin -> sc_isr_missing -> sc_decide -> sc_begin -> sc_isr_missing -> sc_decide>
+
+********Verification Setting********
+Admissible Behavior: All
+Search Engine: First Witness Trace using Depth First Search
+System Abstraction: False
+
+
+********Verification Statistics********
+Visited States:10
+Total Transitions:21
+Time Used:0.013709s
+Estimated Memory Used:8749.272KB
+
+
+=======================================================
+Assertion: ColdMonitor() |= [] PreEnableSafe
+********Verification Result********
+The Assertion (ColdMonitor() |= [] PreEnableSafe) is VALID.
+
+********Verification Setting********
+Admissible Behavior: All
+Method: Refinement Based Safety Analysis using DFS - The LTL formula is a safety property!
+System Abstraction: False
+
+
+********Verification Statistics********
+Visited States:61
+Total Transitions:103
+Time Used:0.0040486s
+Estimated Memory Used:9437.352KB
