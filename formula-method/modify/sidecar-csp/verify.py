@@ -76,7 +76,12 @@ def main():
                     pat_sha256=sha(Path(args.pat)),seconds=round(time.monotonic()-start,3),console=console)
         (ROOT/'results'/f"{p['id']}.json").write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         print(p['id'],p['expected'],'->',verdict or status,record['seconds'],flush=True)
-    lines=['# 原公式验证结果','', '| ID | M0 | M1 | 状态 |','|---|---|---|---|']
+    lines = [
+        '# 原公式的 PAT 直接搜索记录', '',
+        'S00、P01 的原始超时记录保留。两项已通过[完整可达集上的符号验证和事件抽象复验](symbolic/README.md)。'
+        '合并结论见[回归汇总](REGRESSION.md)。', '',
+        '| ID | M0 | M1 | 状态 |', '|---|---|---|---|',
+    ]
     for p in old:
         result=ROOT/'results'/f"{p['id']}.json"
         if result.exists():

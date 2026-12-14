@@ -1,0 +1,47 @@
+{
+  "WholeSafety": {
+    "system": "M0",
+    "pat_ids": 455023,
+    "pat_steps": 3273863,
+    "distinct_valuations": 455020,
+    "distinct_source_steps": 3273851,
+    "symbolic_valuations": 455020,
+    "symbolic_steps": 3273851
+  },
+  "WholeProgress": {
+    "system": "M0",
+    "pat_ids": 229705,
+    "pat_steps": 1498583,
+    "distinct_valuations": 229702,
+    "distinct_source_steps": 1498571,
+    "symbolic_valuations": 229702,
+    "symbolic_steps": 1498571
+  },
+  "H03": {
+    "system": "M1",
+    "pat_ids": 7956,
+    "pat_steps": 59436,
+    "distinct_valuations": 7956,
+    "distinct_source_steps": 59436,
+    "symbolic_valuations": 7956,
+    "symbolic_steps": 59436
+  },
+  "B02": {
+    "system": "M1",
+    "pat_ids": 7040,
+    "pat_steps": 43073,
+    "distinct_valuations": 7040,
+    "distinct_source_steps": 43073,
+    "symbolic_valuations": 7040,
+    "symbolic_steps": 43073
+  },
+  "StorageDecision": {
+    "system": "M1",
+    "pat_ids": 306306,
+    "pat_steps": 2271834,
+    "distinct_valuations": 306306,
+    "distinct_source_steps": 2271834,
+    "symbolic_valuations": 306306,
+    "symbolic_steps": 2271834
+  }
+}

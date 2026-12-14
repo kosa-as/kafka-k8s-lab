@@ -14,12 +14,12 @@
 - `Kubelet.csp`：沿用原30/6/3阈值；重启清除本代所有观测、计数与确认。
 - M0业务角色与原性质不变；采样、决策、探针、平台更新仍交错，Sidecar不直接写平台ready。
 
-## 当前源码的PAT复跑结果
+## 当前源码的验证结果
 
 | 检查组 | 结果与范围 |
 |---|---|
 | 冷启动补验 | ColdStartSafety 4 条、ColdStartLoss 2 条均 VALID。前者沿用无故障启动入口，后者固定 life=5 检查全部观测分支 |
-| 43条原性质，LOSS=0 | 41完成：31原VALID保持、8原NOT valid保持；B01由VALID变NOT valid、B02相反。S00/P01各240秒未完成 |
+| 43条原性质，LOSS=0 | 43 条均有结论。PAT 直接完成 41 条，[符号验证](symbolic/README.md)补齐 S00、P01。33 条保持 VALID，8 条保持 NOT valid，B01 变为 NOT valid，B02 变为 VALID |
 | PerMetric系列，15组40条 | 全部VALID。指定输入序列及实际Observation的局部组合；验证部分缺失下独立确认、确认保持、解除、恢复、交替缺失、LP边界和重启清理 |
 | DecisionContract | 8条VALID，固定已确认状态下的实际Probe/Kubelet |
 | ExecutionFocused / ReplicaFocused | 各5条正面VALID、3条负对照NOT valid，保留相应故障来源与检测链路 |
@@ -32,6 +32,8 @@
 所有现用结果都附当前模型与检查入口哈希。旧版源码/输出已归档于 `.planning/2026-11-18-m1-per-metric-observation-revision/baseline-m1/`，旧版拆分检查仅作历史记录。当前完整回归见 [REPORT.md](REPORT.md) 和 [REGRESSION.md](REGRESSION.md)。
 
 ## 复跑
+
+下列命令保留原 PAT 搜索方式及超时记录。另按 [S00/P01 补验说明](symbolic/README.md)执行符号计算与 PAT 抽象复验。
 
 ```powershell
 python formula-method/modify/sidecar-csp/verify.py --all --timeout 240

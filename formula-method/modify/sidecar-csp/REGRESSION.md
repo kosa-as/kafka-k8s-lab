@@ -2,7 +2,7 @@
 
 冷启动修订版于 2026-12-14 复跑。验证工具：PAT 3.5.1。脚本 `verify.py` 从 M0 的 `properties.json` 与原检查文件读取 43 条断言，保持场景、故障参数和命题含义，将组合入口换成当前 M1。原始输出、输入及模型哈希保存在 `results/<ID>.txt` 和 `results/<ID>.json`；全表见 [REPORT.md](REPORT.md)。
 
-**41/43 条已完成验证。** 31 条原 VALID 继续 VALID，8 条原 NOT valid 继续 NOT valid。两项有意改变：B02 从 NOT valid 变为 VALID；B01 从 VALID 变为 NOT valid，因为 B01 原本是“处理未启用就 Ready”的坏路径可达性见证。S00、P01 的原组合断言分别运行 240 秒仍未完成，当前没有 PAT 结论。超时不能记为 VALID，也没有发现反例。
+**43/43 条均有结论。** PAT 直接完成 41 条，另 2 条通过符号验证完成。33 条原 VALID 继续 VALID，8 条原 NOT valid 继续 NOT valid。两项有意改变：B02 从 NOT valid 变为 VALID；B01 从 VALID 变为 NOT valid，因为 B01 原本是“处理未启用就 Ready”的坏路径可达性见证。S00、P01 在原九角色模型上的 PAT 直接搜索各于 240 秒超时。随后从相同入口计算完整可达集合，检查原公式，并在保留所有事件及原子命题的抽象模型上用 PAT 复验。两项均成立。原始超时记录保留。详见[补验方法与边界](symbolic/README.md)。
 
 | 类别 | 结果 | 代表性质 |
 |---|---|---|
@@ -10,7 +10,7 @@
 | 启动门控 | 原缺陷被消除 | B01 不可达；B02 VALID；B03 VALID |
 | 故障路径与探针缓存 | 已完成项保持原结果 | E01、D01/D03、R01—R03、Q01—Q04 |
 | 负对照与错误业务推断 | 保留原反例 | H06、N04、E02、D02、R04/R05、Q03、F06 |
-| 组合性质 | 未得结论 | S00、P01 |
+| 组合性质 | 符号验证成立，事件抽象上 PAT 均为 VALID | [S00](symbolic/S00.txt)、[P01](symbolic/P01.txt) |
 
 上表把 `reaches` 的结果按命题内容解释：一些原 VALID 证明正确路径存在，另一些证明缺陷路径存在。B01 的结果改变符合修复目标，不能被算作破坏了正确行为。E02、D02、R04 的**即时旧公式**仍被反驳；其对应的增强判定效果由 [DecisionContract.csp](checks/DecisionContract.csp)、[PersistentResponse.csp](checks/PersistentResponse.csp) 和三类完整模型检查另行验证，不能将新性质的 VALID 冒称旧公式通过。
 

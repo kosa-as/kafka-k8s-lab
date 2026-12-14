@@ -1,0 +1,53 @@
+=======================================================
+Assertion: M1() |= (([]<> time_client)&&([]<> c_poll))->[]( Pending-><> Finished)
+********Verification Result********
+The Assertion (M1() |= (([]<> time_client)&&([]<> c_poll))->[]( Pending-><> Finished)) is VALID.
+
+********Verification Setting********
+Admissible Behavior: All
+Search Engine: Strongly Connected Component Based Search
+
+
+********Verification Statistics********
+Visited States:374
+Total Transitions:20018
+Time Used:0.0453641s
+Estimated Memory Used:46667.016KB
+
+
+=======================================================
+Assertion: M1() |= []( Pending-><> Finished)
+********Verification Result********
+The Assertion (M1() |= []( Pending-><> Finished)) is NOT valid.
+A counterexample is presented as follows.
+<init -> c_begin -> time_client -> (time_client)*>
+
+********Verification Setting********
+Admissible Behavior: All
+Search Engine: Strongly Connected Component Based Search
+
+
+********Verification Statistics********
+Visited States:168
+Total Transitions:2760
+Time Used:0.0076885s
+Estimated Memory Used:45750.36KB
+
+
+=======================================================
+Assertion: M1() |= !(([]<> time_client)&&([]<> c_poll))
+********Verification Result********
+The Assertion (M1() |= !(([]<> time_client)&&([]<> c_poll))) is NOT valid.
+A counterexample is presented as follows.
+<init -> c_begin -> time_client -> c_poll -> (time_client -> c_poll -> time_client)*>
+
+********Verification Setting********
+Admissible Behavior: All
+Search Engine: Strongly Connected Component Based Search
+
+
+********Verification Statistics********
+Visited States:246
+Total Transitions:5490
+Time Used:0.0097158s
+Estimated Memory Used:44661.84KB

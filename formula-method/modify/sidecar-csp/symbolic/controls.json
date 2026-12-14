@@ -1,0 +1,54 @@
+{
+  "one_ack": {
+    "entry": "S00",
+    "direct": {
+      "violations": {
+        "SafeHW": 19177968,
+        "SafeSuccess": 0,
+        "Bounds": 0,
+        "AppendLockSafe": 0,
+        "AfterAppendNotAssumed": 0,
+        "Ready -> Started": 0
+      },
+      "success_states": 1399986,
+      "success_exit_events": [],
+      "valid": false
+    },
+    "pat": "NOT valid"
+  },
+  "success_reversal": {
+    "entry": "S00",
+    "direct": {
+      "violations": {
+        "SafeHW": 0,
+        "SafeSuccess": 0,
+        "Bounds": 0,
+        "AppendLockSafe": 0,
+        "AfterAppendNotAssumed": 0,
+        "Ready -> Started": 0
+      },
+      "success_states": 510006,
+      "success_exit_events": [
+        "c_poll"
+      ],
+      "valid": false
+    },
+    "pat": "NOT valid"
+  },
+  "timeout_blocked": {
+    "entry": "P01",
+    "direct": {
+      "fixed_point_sizes": [
+        5920384,
+        2858430,
+        2681161,
+        2679541
+      ],
+      "pending_states": 5873648,
+      "fair_bad_pending": 2632805,
+      "fair_witness": "c_begin time_client c_poll (time_client c_poll)*",
+      "valid": false
+    },
+    "pat": "NOT valid"
+  }
+}
