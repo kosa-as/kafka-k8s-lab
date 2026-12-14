@@ -1,0 +1,484 @@
+{
+  "engine": "1.4.2",
+  "pat_sha256": "2bf66b8b24ef93b53012721c2e24c4e34ab9c0aa97908a4231f015c2576a9e6c",
+  "ExecutionDecision": {
+    "config": {
+      "COLD": 0,
+      "KIND": 1,
+      "HAS_DATA": 0,
+      "RECOVER": 0,
+      "ISSUE": 1,
+      "BACKGROUND": 1,
+      "N": 2,
+      "R": 2,
+      "LOSS": 0,
+      "FAULT": 3
+    },
+    "formulas": [
+      "M1() reaches ExecConfirmed",
+      "M1() reaches ExecutionAction",
+      "M1() |= [] ((lp_sample && ExecConfirmed) -> LpFailure)"
+    ],
+    "variables": 57,
+    "source_sha256_lf": {
+      "modify/sidecar-csp/checks/ExecutionDecision.csp": "bd3a944f673b3530656185447f6c5fdf20c3e82d3f3e87a9204fe89731cc91f1",
+      "modify/sidecar-csp/model/System.csp": "75876f59b1e984b0e2fe19e51920eb3e11b2bde54ed747374ed36435eb3ecce4",
+      "modify/sidecar-csp/model/State.csp": "1133f59d0a217662f9cb3b944d00d86b00324c5c308c761f343175f5ebbdd2ee",
+      "design/M0/model/State.csp": "2432ad96968820bfbbe7cd1106d49904c2e4d2655aaf9279260794d001791917",
+      "modify/sidecar-csp/model/Observation.csp": "17b9a231247b349c91168f51737cf8a14e95ec7da60b96adb8d9400d2c510d57",
+      "modify/sidecar-csp/model/Sidecar.csp": "e26dfdffac9bf8a3287b449fa0796aa7d476b10aeb12c626b2a2b45c7697a57c",
+      "modify/sidecar-csp/model/ReadinessProbe.csp": "fa0eca160bdded8767604a1c5106759ed03b49ccb86351a5e27ae48d74691dd3",
+      "modify/sidecar-csp/model/Kubelet.csp": "4ada215cab51235908737257c761c318b75bb756edd1ea6642a5d340cc546cf2",
+      "design/M0/model/KafkaBroker.csp": "a8bb8be38a4a1a5e3c31e796284f49e62b25d3bf8eb1d4f7414ec1fb3fb3fae6",
+      "design/M0/model/ClusterContext.csp": "450021b81958295ccd15ff2b9d8f27b25007de6ad289be3933a1ba47bf262633",
+      "design/M0/model/ClientWorkload.csp": "628ce19f09f53740d8658ddeb4861683e0c8484b37b3251e8d1082c669939519",
+      "design/M0/model/FaultEnvironment.csp": "956d1ee74796d6c4f129c4cc6b1e9c11837cce6a545aea14014873a4bf5eacca",
+      "modify/sidecar-csp/model/LivenessProbe.csp": "85ec4ac6a3d25ae5ffedcd1c65adb23626fad53b5dd1a9e5e390cb39024199f8"
+    },
+    "rounds": 43,
+    "valuations": 5572836,
+    "steps": 35711886,
+    "per_event": {
+      "rp_sample": 1385289,
+      "lp_sample": 1596195,
+      "k_startup_sample": 2595240,
+      "k_readiness_commit": 1505097,
+      "k_liveness_commit": 1294191,
+      "k_restart": 179010,
+      "b_process_start": 702,
+      "b_controller_bind": 195858,
+      "b_client_bind": 343278,
+      "b_metadata_load": 343278,
+      "b_unfence": 343278,
+      "b_enable": 343278,
+      "b_accept": 412932,
+      "b_deliver": 720702,
+      "b_dispatch": 544068,
+      "b_not_leader": 543420,
+      "b_reject_isr": 0,
+      "b_io_begin": 75978,
+      "b_leader_lost": 0,
+      "b_produce_ok": 50652,
+      "b_after_append_error": 0,
+      "b_request_timeout": 101304,
+      "b_fetch_data": 0,
+      "b_fetch_empty": 0,
+      "b_io_complete": 75978,
+      "cc_replica1_caught_up": 303912,
+      "cc_replica2_caught_up": 303912,
+      "cc_background_append": 0,
+      "cc_replica1_lag_elapsed": 0,
+      "cc_replica2_lag_elapsed": 0,
+      "cc_remove_replica1": 0,
+      "cc_remove_replica2": 0,
+      "cc_rejoin_replica1": 0,
+      "cc_rejoin_replica2": 0,
+      "cc_high_watermark": 151956,
+      "cc_leader_move": 0,
+      "c_begin": 3780,
+      "c_poll": 5572836,
+      "fe_client_cut": 0,
+      "fe_execution_stall": 7956,
+      "fe_storage_stall": 0,
+      "fe_replica_cut": 0,
+      "fe_probe_cut": 0,
+      "fe_process_exit": 0,
+      "fe_metadata_move": 0,
+      "fe_recover": 0,
+      "time_client": 5572836,
+      "time_broker": 5572836,
+      "sc_begin": 1683651,
+      "sc_observe": 1683651,
+      "sc_exec_missing": 0,
+      "sc_disk_missing": 0,
+      "sc_isr_missing": 0,
+      "sc_exec_disk_missing": 0,
+      "sc_exec_isr_missing": 0,
+      "sc_disk_isr_missing": 0,
+      "sc_missing": 0,
+      "sc_decide": 2204832
+    },
+    "witnesses": {
+      "ExecConfirmed": 805545,
+      "ExecutionAction": 358020
+    },
+    "direct": {
+      "samples": 1596195,
+      "confirmed_samples": 358020,
+      "violations": 0
+    },
+    "classes": [
+      {
+        "q": 0,
+        "size": 4767291,
+        "labels": {
+          "ExecConfirmed": 0,
+          "ExecutionAction": 0,
+          "LpFailure": 0
+        }
+      },
+      {
+        "q": 1,
+        "size": 447525,
+        "labels": {
+          "ExecConfirmed": 1,
+          "ExecutionAction": 0,
+          "LpFailure": 0
+        }
+      },
+      {
+        "q": 2,
+        "size": 358020,
+        "labels": {
+          "ExecConfirmed": 1,
+          "ExecutionAction": 1,
+          "LpFailure": 1
+        }
+      }
+    ],
+    "projected_edges": 72,
+    "pat_verdicts": [
+      "VALID",
+      "VALID",
+      "VALID"
+    ],
+    "forced_success_control": {
+      "samples": 153153,
+      "confirmed_samples": 89505,
+      "violations": 89505,
+      "pat_safety": "NOT valid"
+    }
+  },
+  "ReplicaDecision": {
+    "config": {
+      "COLD": 0,
+      "KIND": 1,
+      "HAS_DATA": 0,
+      "RECOVER": 0,
+      "ISSUE": 1,
+      "BACKGROUND": 1,
+      "N": 2,
+      "R": 2,
+      "LOSS": 0,
+      "FAULT": 5
+    },
+    "formulas": [
+      "M1() reaches ReplicaConfirmed",
+      "M1() reaches ReplicaNotReady",
+      "M1() |= [] ((rp_sample && ReplicaConfirmed) -> RpFailure)"
+    ],
+    "variables": 57,
+    "source_sha256_lf": {
+      "modify/sidecar-csp/checks/ReplicaDecision.csp": "c7d1cc6944e7556292026b871830a6a9fbaa7b916cda8704fff6a568d7f57a12",
+      "modify/sidecar-csp/model/System.csp": "75876f59b1e984b0e2fe19e51920eb3e11b2bde54ed747374ed36435eb3ecce4",
+      "modify/sidecar-csp/model/State.csp": "1133f59d0a217662f9cb3b944d00d86b00324c5c308c761f343175f5ebbdd2ee",
+      "design/M0/model/State.csp": "2432ad96968820bfbbe7cd1106d49904c2e4d2655aaf9279260794d001791917",
+      "modify/sidecar-csp/model/Observation.csp": "17b9a231247b349c91168f51737cf8a14e95ec7da60b96adb8d9400d2c510d57",
+      "modify/sidecar-csp/model/Sidecar.csp": "e26dfdffac9bf8a3287b449fa0796aa7d476b10aeb12c626b2a2b45c7697a57c",
+      "modify/sidecar-csp/model/ReadinessProbe.csp": "fa0eca160bdded8767604a1c5106759ed03b49ccb86351a5e27ae48d74691dd3",
+      "modify/sidecar-csp/model/Kubelet.csp": "4ada215cab51235908737257c761c318b75bb756edd1ea6642a5d340cc546cf2",
+      "design/M0/model/KafkaBroker.csp": "a8bb8be38a4a1a5e3c31e796284f49e62b25d3bf8eb1d4f7414ec1fb3fb3fae6",
+      "design/M0/model/ClusterContext.csp": "450021b81958295ccd15ff2b9d8f27b25007de6ad289be3933a1ba47bf262633",
+      "design/M0/model/ClientWorkload.csp": "628ce19f09f53740d8658ddeb4861683e0c8484b37b3251e8d1082c669939519",
+      "design/M0/model/FaultEnvironment.csp": "956d1ee74796d6c4f129c4cc6b1e9c11837cce6a545aea14014873a4bf5eacca",
+      "modify/sidecar-csp/model/LivenessProbe.csp": "85ec4ac6a3d25ae5ffedcd1c65adb23626fad53b5dd1a9e5e390cb39024199f8"
+    },
+    "rounds": 16,
+    "valuations": 1708362,
+    "steps": 12789792,
+    "per_event": {
+      "rp_sample": 838116,
+      "lp_sample": 854181,
+      "k_startup_sample": 0,
+      "k_readiness_commit": 870246,
+      "k_liveness_commit": 854181,
+      "k_restart": 0,
+      "b_process_start": 0,
+      "b_controller_bind": 0,
+      "b_client_bind": 0,
+      "b_metadata_load": 0,
+      "b_unfence": 0,
+      "b_enable": 0,
+      "b_accept": 89640,
+      "b_deliver": 395010,
+      "b_dispatch": 122310,
+      "b_not_leader": 0,
+      "b_reject_isr": 52650,
+      "b_io_begin": 69660,
+      "b_leader_lost": 0,
+      "b_produce_ok": 58752,
+      "b_after_append_error": 48600,
+      "b_request_timeout": 132732,
+      "b_fetch_data": 0,
+      "b_fetch_empty": 0,
+      "b_io_complete": 69660,
+      "cc_replica1_caught_up": 2592,
+      "cc_replica2_caught_up": 2592,
+      "cc_background_append": 222912,
+      "cc_replica1_lag_elapsed": 282204,
+      "cc_replica2_lag_elapsed": 282204,
+      "cc_remove_replica1": 259848,
+      "cc_remove_replica2": 259848,
+      "cc_rejoin_replica1": 0,
+      "cc_rejoin_replica2": 0,
+      "cc_high_watermark": 176256,
+      "cc_leader_move": 0,
+      "c_begin": 4194,
+      "c_poll": 1708362,
+      "fe_client_cut": 0,
+      "fe_execution_stall": 0,
+      "fe_storage_stall": 0,
+      "fe_replica_cut": 7956,
+      "fe_probe_cut": 0,
+      "fe_process_exit": 0,
+      "fe_metadata_move": 0,
+      "fe_recover": 0,
+      "time_client": 1708362,
+      "time_broker": 1708362,
+      "sc_begin": 548034,
+      "sc_observe": 548034,
+      "sc_exec_missing": 0,
+      "sc_disk_missing": 0,
+      "sc_isr_missing": 0,
+      "sc_exec_disk_missing": 0,
+      "sc_exec_isr_missing": 0,
+      "sc_disk_isr_missing": 0,
+      "sc_missing": 0,
+      "sc_decide": 612294
+    },
+    "witnesses": {
+      "ReplicaConfirmed": 481950,
+      "ReplicaNotReady": 64260
+    },
+    "direct": {
+      "samples": 838116,
+      "confirmed_samples": 224910,
+      "violations": 0
+    },
+    "classes": [
+      {
+        "q": 0,
+        "size": 1226412,
+        "labels": {
+          "ReplicaConfirmed": 0,
+          "ReplicaNotReady": 0,
+          "RpFailure": 0
+        }
+      },
+      {
+        "q": 1,
+        "size": 224910,
+        "labels": {
+          "ReplicaConfirmed": 1,
+          "ReplicaNotReady": 0,
+          "RpFailure": 0
+        }
+      },
+      {
+        "q": 2,
+        "size": 192780,
+        "labels": {
+          "ReplicaConfirmed": 1,
+          "ReplicaNotReady": 0,
+          "RpFailure": 1
+        }
+      },
+      {
+        "q": 3,
+        "size": 32130,
+        "labels": {
+          "ReplicaConfirmed": 1,
+          "ReplicaNotReady": 1,
+          "RpFailure": 0
+        }
+      },
+      {
+        "q": 4,
+        "size": 32130,
+        "labels": {
+          "ReplicaConfirmed": 1,
+          "ReplicaNotReady": 1,
+          "RpFailure": 1
+        }
+      }
+    ],
+    "projected_edges": 94,
+    "pat_verdicts": [
+      "VALID",
+      "VALID",
+      "VALID"
+    ],
+    "forced_success_control": {
+      "samples": 645336,
+      "confirmed_samples": 32130,
+      "violations": 32130,
+      "pat_safety": "NOT valid"
+    }
+  },
+  "StorageDecision": {
+    "config": {
+      "COLD": 0,
+      "KIND": 1,
+      "HAS_DATA": 0,
+      "RECOVER": 0,
+      "ISSUE": 1,
+      "BACKGROUND": 1,
+      "N": 2,
+      "R": 2,
+      "LOSS": 0,
+      "FAULT": 4
+    },
+    "formulas": [
+      "M1() reaches StorageConfirmed",
+      "M1() reaches StorageNotReady",
+      "M1() |= [] ((rp_sample && StorageConfirmed) -> RpFailure)"
+    ],
+    "variables": 57,
+    "source_sha256_lf": {
+      "modify/sidecar-csp/checks/StorageDecision.csp": "04c960831bf9d5d6346164e13e81e08f89ae13d6fc57c288294b747a4ab02a61",
+      "modify/sidecar-csp/model/System.csp": "75876f59b1e984b0e2fe19e51920eb3e11b2bde54ed747374ed36435eb3ecce4",
+      "modify/sidecar-csp/model/State.csp": "1133f59d0a217662f9cb3b944d00d86b00324c5c308c761f343175f5ebbdd2ee",
+      "design/M0/model/State.csp": "2432ad96968820bfbbe7cd1106d49904c2e4d2655aaf9279260794d001791917",
+      "modify/sidecar-csp/model/Observation.csp": "17b9a231247b349c91168f51737cf8a14e95ec7da60b96adb8d9400d2c510d57",
+      "modify/sidecar-csp/model/Sidecar.csp": "e26dfdffac9bf8a3287b449fa0796aa7d476b10aeb12c626b2a2b45c7697a57c",
+      "modify/sidecar-csp/model/ReadinessProbe.csp": "fa0eca160bdded8767604a1c5106759ed03b49ccb86351a5e27ae48d74691dd3",
+      "modify/sidecar-csp/model/Kubelet.csp": "4ada215cab51235908737257c761c318b75bb756edd1ea6642a5d340cc546cf2",
+      "design/M0/model/KafkaBroker.csp": "a8bb8be38a4a1a5e3c31e796284f49e62b25d3bf8eb1d4f7414ec1fb3fb3fae6",
+      "design/M0/model/ClusterContext.csp": "450021b81958295ccd15ff2b9d8f27b25007de6ad289be3933a1ba47bf262633",
+      "design/M0/model/ClientWorkload.csp": "628ce19f09f53740d8658ddeb4861683e0c8484b37b3251e8d1082c669939519",
+      "design/M0/model/FaultEnvironment.csp": "956d1ee74796d6c4f129c4cc6b1e9c11837cce6a545aea14014873a4bf5eacca",
+      "modify/sidecar-csp/model/LivenessProbe.csp": "85ec4ac6a3d25ae5ffedcd1c65adb23626fad53b5dd1a9e5e390cb39024199f8"
+    },
+    "rounds": 15,
+    "valuations": 306306,
+    "steps": 2271834,
+    "per_event": {
+      "rp_sample": 147186,
+      "lp_sample": 153153,
+      "k_startup_sample": 0,
+      "k_readiness_commit": 159120,
+      "k_liveness_commit": 153153,
+      "k_restart": 0,
+      "b_process_start": 0,
+      "b_controller_bind": 0,
+      "b_client_bind": 0,
+      "b_metadata_load": 0,
+      "b_unfence": 0,
+      "b_enable": 0,
+      "b_accept": 16632,
+      "b_deliver": 58212,
+      "b_dispatch": 24948,
+      "b_not_leader": 0,
+      "b_reject_isr": 0,
+      "b_io_begin": 24948,
+      "b_leader_lost": 0,
+      "b_produce_ok": 16632,
+      "b_after_append_error": 0,
+      "b_request_timeout": 33264,
+      "b_fetch_data": 0,
+      "b_fetch_empty": 0,
+      "b_io_complete": 648,
+      "cc_replica1_caught_up": 99792,
+      "cc_replica2_caught_up": 99792,
+      "cc_background_append": 0,
+      "cc_replica1_lag_elapsed": 0,
+      "cc_replica2_lag_elapsed": 0,
+      "cc_remove_replica1": 0,
+      "cc_remove_replica2": 0,
+      "cc_rejoin_replica1": 0,
+      "cc_rejoin_replica2": 0,
+      "cc_high_watermark": 49896,
+      "cc_leader_move": 0,
+      "c_begin": 1278,
+      "c_poll": 306306,
+      "fe_client_cut": 0,
+      "fe_execution_stall": 0,
+      "fe_storage_stall": 7956,
+      "fe_replica_cut": 0,
+      "fe_probe_cut": 0,
+      "fe_process_exit": 0,
+      "fe_metadata_move": 0,
+      "fe_recover": 0,
+      "time_client": 306306,
+      "time_broker": 306306,
+      "sc_begin": 94146,
+      "sc_observe": 94146,
+      "sc_exec_missing": 0,
+      "sc_disk_missing": 0,
+      "sc_isr_missing": 0,
+      "sc_exec_disk_missing": 0,
+      "sc_exec_isr_missing": 0,
+      "sc_disk_isr_missing": 0,
+      "sc_missing": 0,
+      "sc_decide": 118014
+    },
+    "witnesses": {
+      "StorageConfirmed": 179010,
+      "StorageNotReady": 23868
+    },
+    "direct": {
+      "samples": 147186,
+      "confirmed_samples": 83538,
+      "violations": 0
+    },
+    "classes": [
+      {
+        "q": 0,
+        "size": 127296,
+        "labels": {
+          "StorageConfirmed": 0,
+          "StorageNotReady": 0,
+          "RpFailure": 0
+        }
+      },
+      {
+        "q": 1,
+        "size": 83538,
+        "labels": {
+          "StorageConfirmed": 1,
+          "StorageNotReady": 0,
+          "RpFailure": 0
+        }
+      },
+      {
+        "q": 2,
+        "size": 71604,
+        "labels": {
+          "StorageConfirmed": 1,
+          "StorageNotReady": 0,
+          "RpFailure": 1
+        }
+      },
+      {
+        "q": 3,
+        "size": 11934,
+        "labels": {
+          "StorageConfirmed": 1,
+          "StorageNotReady": 1,
+          "RpFailure": 0
+        }
+      },
+      {
+        "q": 4,
+        "size": 11934,
+        "labels": {
+          "StorageConfirmed": 1,
+          "StorageNotReady": 1,
+          "RpFailure": 1
+        }
+      }
+    ],
+    "projected_edges": 99,
+    "pat_verdicts": [
+      "VALID",
+      "VALID",
+      "VALID"
+    ],
+    "forced_success_control": {
+      "samples": 75582,
+      "confirmed_samples": 11934,
+      "violations": 11934,
+      "pat_safety": "NOT valid"
+    }
+  }
+}

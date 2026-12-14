@@ -25,7 +25,7 @@
 | ExecutionFocused / ReplicaFocused | 各5条正面VALID、3条负对照NOT valid，保留相应故障来源与检测链路 |
 | PersistentResponse | 存储/ISR公平条件响应及执行重启可达共3条VALID，4条原生或非空性对照NOT valid |
 | 完整M1 StorageDecision | 3条VALID；安全性质1,903,940状态，约179.01秒 |
-| 完整M1 ExecutionDecision / ReplicaDecision | 各2条可达性VALID；第三条安全检查各300秒未完成 |
+| 完整M1 ExecutionDecision / ReplicaDecision | 每个入口的两条可达性均 VALID。第三条响应安全性在 PAT 直接搜索 300 秒内未完成，经[完整可达集符号检查与 PAT 复核](symbolic/DECISIONS.md)均成立 |
 
 分项缺失的40条结果不等同于全部业务角色与LOSS=1任意缺失交错的全空间证明。原即时E02、D02、R04仍为NOT valid：执行旧公式约束每次采样，存储/ISR旧公式仍存在故障到平台更新的异步窗口。重启可达不表示故障必然修复。
 
@@ -33,7 +33,7 @@
 
 ## 复跑
 
-下列命令保留原 PAT 搜索方式及超时记录。另按 [S00/P01 补验说明](symbolic/README.md)执行符号计算与 PAT 抽象复验。
+下列命令保留原 PAT 搜索方式及超时记录。另按 [S00/P01 补验说明](symbolic/README.md)执行符号计算与 PAT 抽象复验。执行、存储、ISR 三项单次响应的完整入口检查另见[复跑说明](symbolic/DECISIONS.md)。
 
 ```powershell
 python formula-method/modify/sidecar-csp/verify.py --all --timeout 240

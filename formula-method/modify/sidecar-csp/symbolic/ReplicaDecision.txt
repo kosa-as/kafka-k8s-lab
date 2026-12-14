@@ -1,0 +1,56 @@
+=======================================================
+Assertion: M1() reaches ReplicaConfirmed
+********Verification Result********
+The Assertion (M1() reaches ReplicaConfirmed) is VALID.
+The following trace leads to a state where the condition is satisfied.
+<init -> sc_decide>
+
+********Verification Setting********
+Admissible Behavior: All
+Search Engine: First Witness Trace using Depth First Search
+System Abstraction: False
+
+
+********Verification Statistics********
+Visited States:2
+Total Transitions:30
+Time Used:0.0133528s
+Estimated Memory Used:8659.16KB
+
+
+=======================================================
+Assertion: M1() reaches ReplicaNotReady
+********Verification Result********
+The Assertion (M1() reaches ReplicaNotReady) is VALID.
+The following trace leads to a state where the condition is satisfied.
+<init -> sc_decide -> rp_sample -> k_readiness_commit>
+
+********Verification Setting********
+Admissible Behavior: All
+Search Engine: First Witness Trace using Depth First Search
+System Abstraction: False
+
+
+********Verification Statistics********
+Visited States:4
+Total Transitions:64
+Time Used:0.0002077s
+Estimated Memory Used:8610.008KB
+
+
+=======================================================
+Assertion: M1() |= [](( rp_sample&& ReplicaConfirmed)-> RpFailure)
+********Verification Result********
+The Assertion (M1() |= [](( rp_sample&& ReplicaConfirmed)-> RpFailure)) is VALID.
+
+********Verification Setting********
+Admissible Behavior: All
+Method: Refinement Based Safety Analysis using DFS - The LTL formula is a safety property!
+System Abstraction: False
+
+
+********Verification Statistics********
+Visited States:92
+Total Transitions:1894
+Time Used:0.0063499s
+Estimated Memory Used:12214.44KB

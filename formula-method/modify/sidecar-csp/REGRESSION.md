@@ -12,7 +12,7 @@
 | 负对照与错误业务推断 | 保留原反例 | H06、N04、E02、D02、R04/R05、Q03、F06 |
 | 组合性质 | 符号验证成立，事件抽象上 PAT 均为 VALID | [S00](symbolic/S00.txt)、[P01](symbolic/P01.txt) |
 
-上表把 `reaches` 的结果按命题内容解释：一些原 VALID 证明正确路径存在，另一些证明缺陷路径存在。B01 的结果改变符合修复目标，不能被算作破坏了正确行为。E02、D02、R04 的**即时旧公式**仍被反驳；其对应的增强判定效果由 [DecisionContract.csp](checks/DecisionContract.csp)、[PersistentResponse.csp](checks/PersistentResponse.csp) 和三类完整模型检查另行验证，不能将新性质的 VALID 冒称旧公式通过。
+上表把 `reaches` 的结果按命题内容解释：一些原 VALID 证明正确路径存在，另一些证明缺陷路径存在。B01 的结果改变符合修复目标，不能被算作破坏了正确行为。E02、D02、R04 的**即时旧公式**仍被反驳；其对应的增强判定效果由 [DecisionContract.csp](checks/DecisionContract.csp)、[PersistentResponse.csp](checks/PersistentResponse.csp) 和三类完整模型检查另行验证，[三项重写公式的完整入口补验](symbolic/DECISIONS.md)均成立。它们检查异常已确认时的单次采样输出，单列在 43 条旧公式之外。
 
 ## 冷启动补充检查
 

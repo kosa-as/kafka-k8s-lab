@@ -1,0 +1,39 @@
+{
+  "pat_sha256": {
+    "PAT.Common.dll": "dd78016b97e7c283f36b9609ff77d73c9eb015eec8d8f99189169ab9e3cf43fa",
+    "PAT.Module.CSP.dll": "a7890996ebfaaabea66452ea360115c177ee71e71d42818c309244f2767f00d0"
+  },
+  "ExecutionDecision": {
+    "valuations": 5572836,
+    "steps": 35711886,
+    "samples": 1596195,
+    "confirmed_samples": 358020,
+    "violations": 0,
+    "pat_ids": 5572863,
+    "pat_steps": 35711994,
+    "duplicate_reset_ids_checked": 27,
+    "duplicate_edges_checked": 108
+  },
+  "ReplicaDecision": {
+    "valuations": 1708362,
+    "steps": 12789792,
+    "samples": 838116,
+    "confirmed_samples": 224910,
+    "violations": 0,
+    "pat_ids": 1708362,
+    "pat_steps": 12789792,
+    "duplicate_reset_ids_checked": 0,
+    "duplicate_edges_checked": 0
+  },
+  "StorageDecision": {
+    "valuations": 306306,
+    "steps": 2271834,
+    "samples": 147186,
+    "confirmed_samples": 83538,
+    "violations": 0,
+    "pat_ids": 306306,
+    "pat_steps": 2271834,
+    "duplicate_reset_ids_checked": 0,
+    "duplicate_edges_checked": 0
+  }
+}
