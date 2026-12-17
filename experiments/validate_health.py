@@ -885,9 +885,21 @@ def summarize(manifest, data):
 
     if manifest["scenario"] in STALL_SCENARIOS:
         output["condition"] = assess_stall(events, manifest)
-        if output["condition"]["classification"] == "achieved":
-            phases["fault_confirmed"] = output["condition"]["gate_bounds_ms"]
-        phases["recovered"] = [markers["restore_acknowledged"], end]
+        condition = output["condition"]
+        # Removing the injection file does not release an already sleeping handler.
+        cleanup = markers.get("restore_acknowledged")
+        if cleanup is not None and start <= cleanup < end:
+            phases["post_cleanup"] = [cleanup, end]
+        if condition["classification"] == "achieved":
+            phases["fault_confirmed"] = condition["gate_bounds_ms"]
+            # For multiple pauses the overlap ends at the FIRST release.
+            # Recovery can only start once the LAST selected call is released.
+            release = max(r["gate_bounds_ms"][1] for r in condition.get("records", [condition]))
+            condition["last_release_ms"] = release
+            if start <= release < end:
+                phases["recovered"] = [release, end]
+                if cleanup is not None and release < cleanup <= end:
+                    phases["release_to_cleanup"] = [release, cleanup]
 
     output["windows"] = {}
     for phase, (begin, finish) in phases.items():

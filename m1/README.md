@@ -6,8 +6,10 @@
 
 ## 观测与判定
 
+每次进入受监测的 Produce 处理方法都会获得独立标识，执行、待追加和追加中的记录用该标识和消息键共同索引。同键重试只能结束自身的记录。快照继续输出原消息键，便于与现有注入日志比对。这一实现针对 Kafka 4.0.0 同一处理线程同步执行本地 Leader 追加的路径，未跨异步线程传播标识，也不区分同一调用内的多条同键记录。
+
 - Kafka 4.0.0 的 `KafkaApis.handleProduceRequest` 入口与方法体内实际 `Request.body` 正常返回标记执行进展。`LocalLog.append` 的入口和成功返回标记本地追加。按本地目标分区、试验或诊断客户端以及记录的 36 字节关联键取证。常驻观测使用自身的阶段、线程和时间信息；故障标签仅供实验评分。
-- 追加仅纳入已观测到执行进展的同一条记录。任一仍处在该阶段且超过两秒的调用优先产生有效失败。对逾期调用核实相应工作线程仍在目标方法内，发现证据丢失时给对应项一个未知窗口。四千余条未清理的记录触发清理与证据失效处理。其余情况下按自上轮以来新增的进展或追加证据判断。
+- 追加仅纳入已观测到执行进展的同一条记录。任一仍处在该阶段且超过两秒的调用优先产生有效失败。对逾期调用核实相应工作线程仍在目标方法内，发现证据丢失时给对应项一个未知窗口。达到 4096 条容量上限时暂缓登记新记录并标记证据失效，允许已登记的调用继续完成。其余情况下按自上轮以来新增的进展或追加证据判断。
 - Broker 每 250 毫秒原子发布 `observation`；代际、目标、序号、心跳及分项有效位约束可用性。代际错误或超过 1.5 秒的阶段证据不能支持有效失败。ISR 判据为本地 Leader 且当前 ISR 小于配置 minISR 和副本数的较小值。元数据过期、冲突或缺失按 UNKNOWN 处理；确认为非本地 Leader 时 ISR 项通过，追加项未知。
 - `Decision.java` 实现第四章的 N=2、R=2。每项的缺失和故障分别计数，执行有效成功才能独立确认或解除存储故障。任一项持续失败或缺失撤销就绪。连续两轮完整健康恢复就绪。Sidecar 将计数、代际、采集证据和轮次原子写入 `decision`，同代际重启可从该文件恢复。
 - `probe.sh` 在 Kafka 容器中执行。Startup 仍检查 9093。Readiness 要求容器内的 9093 可达、同代际同目标快照未超过 8 秒、已启动且就绪。Liveness 要求 Kafka 进程存在且同代际没有已确认执行失败。容器内 TCP 和原生 Kubelet→Pod 的 9093 TCP 路径在网络隔离场景中可能不同。原有周期、超时和失败阈值仍由 Kubelet 执行。
@@ -35,3 +37,11 @@ python m1/deploy.py enforce $state
 执行和存储试次另需既有的 M0 实验 agent。以 `install ... --fixture <stall.jar>` 装入同一注入逻辑，保留独立的 M1 观测。使用 `experiments/validate_health.py run --group M1` 运行 `execution-stall`、`storage-stall`、`min-isr`。实验选择期间目标文件使用互斥目录保护，M1 诊断键和验证端业务 UUID 使用不同标识。确定故障已经解除后，`python m1/deploy.py remove-fixture $state` 将滚动替换目标 Pod、恢复 enforce 并清除注入 agent 的二进制数据。
 
 原始文件包括客户端/平台 `events.jsonl`、真值 `broker-stage.log` 或 Chaos Mesh 状态，以及 M1 自身的 `m1-rounds.log`。用 `experiments/validate_health.py summarize <试次目录>` 复算。对单条消息约 16 秒的局部停滞，需区分 M1 内部确认、探针单次失败与最终平台门槛。正式 RQ3 统计还需要同条件的重复配对与资源开销测量。
+
+## 同键重试回归
+
+把当前版本与停滞注入程序分别构建为 `current.jar` 和 `stall.jar`，与 `probe.sh`、`test-retry.sh` 一起放入专用目录。以下命令在该目录下执行。脚本仅供临时容器内运行，三个 Broker 使用回环地址。测试要求开启重试时，同键第二次调用在原请求仍停滞期间完成追加，原请求仍触发双探针失败。关闭重试的对照允许客户端超时。两组均须在解除后恢复。
+
+```powershell
+docker run --rm --hostname localhost --network none --memory=3g --cpus=4 --user 0 --entrypoint /bin/bash -v "$($PWD.Path):/work:ro" bitnamilegacy/kafka:4.0.0-debian-12-r10 -c "tr -d '\r' </work/test-retry.sh >/tmp/test-retry.sh && timeout 170 bash /tmp/test-retry.sh"
+```
