@@ -81,6 +81,8 @@ python experiments/soak_pair.py --m1-state <当前M1状态目录> --rate <已校
 
 每轮保留 `broker-stage.log`，并用同一消息 ID 关联客户端超时、Broker 分阶段时间与恢复。ISR 采样必须保持三个副本，原生探针和 Pod 由共用入口记录。实验模拟的是单条请求在指定位置停止推进。存储场景的边界是本地日志追加调用，物理介质、刷盘及 Broker 全部请求线程的停滞需另设实验。
 
+对已核实的执行或追加停滞，`windows.recovered` 按原始毫秒时标统计从 Broker 最后一条选定请求的 `stall_release` 到 `window_end` 的业务发送，包含起点，不含终点。多条请求的共同停滞窗仍取交集。重启截断、释放证据缺失或解除晚于观测结束时，不生成恢复窗。若清理确认晚于解除，`release_to_cleanup` 单列中间时段，`post_cleanup` 保留旧版从 `restore_acknowledged` 起算的统计。这些窗口会重叠，不能相加。清理确认、探针恢复和 Pod Ready 分别核对。ISR 场景仍按独立元数据判定恢复。
+
 ### 临时取证部署
 
 用 Broker 镜像的 Kafka 4.0.0 JAR 编译 agent。将 `kafka_2.13-4.0.0.jar`、`kafka-clients-4.0.0.jar`、`kafka-storage-4.0.0.jar`、`kafka-server-4.0.0.jar` 和 `scala-library` JAR 从当前运行的 Kafka 容器中复制到本地 `$brokerLibraries`。JAR 位于 `/opt/bitnami/kafka/libs/`。构建脚本使用 Maven 缓存的 ASM 9.8，也可用 `-AsmJar` 指定同版本文件。
