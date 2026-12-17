@@ -27,6 +27,12 @@ public final class ObserverAgent {
                                             "(Lkafka/network/RequestChannel$Request;I)V",false);
                                 }
                                 @Override public void visitCode() { super.visitCode(); mark(0); }
+                                @Override public void visitInsn(int op) {
+                                    if (op == Opcodes.RETURN) {
+                                        mv.visitMethodInsn(Opcodes.INVOKESTATIC,"lab/m1/Observation","endRequest","()V",false);
+                                    }
+                                    super.visitInsn(op);
+                                }
                                 @Override public void visitMethodInsn(int op,String owner,String n,String d,boolean itf) {
                                     super.visitMethodInsn(op,owner,n,d,itf);
                                     if (owner.equals("kafka/network/RequestChannel$Request") && n.equals("body")) mark(1);
